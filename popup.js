@@ -241,11 +241,13 @@ document.addEventListener('DOMContentLoaded', function() {
       // Configurar el texto
       const title = currentNewsData.title;
       const padding = 30;
+      const paddingBottom = 50; // Padding inferior aumentado para mejor estética
       const maxWidth = canvas.width - (padding * 2);
       
       // Calcular el tamaño de fuente dinámicamente basado en el ancho del canvas
       let fontSize = Math.max(20, Math.min(48, canvas.width / 15));
-      ctx.font = `bold ${fontSize}px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
+      // Usar fuente tipo BBC/periódico: Georgia o serif
+      ctx.font = `bold ${fontSize}px Georgia, 'Times New Roman', Times, serif`;
       
       // Dividir el texto en líneas que quepan en el ancho
       const words = title.split(' ');
@@ -277,7 +279,7 @@ document.addEventListener('DOMContentLoaded', function() {
       // Calcular la altura total del texto
       const lineHeight = fontSize * 1.3;
       const textHeight = lines.length * lineHeight;
-      const startY = canvas.height - padding - textHeight + fontSize;
+      const startY = canvas.height - paddingBottom - textHeight + fontSize;
       
       // Dibujar el texto con contorno
       ctx.textBaseline = 'top';
