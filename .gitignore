@@ -1,0 +1,48 @@
+# System files
+.DS_Store
+Thumbs.db
+
+# Dependency directories
+node_modules/
+vendor/
+
+# Build / output directories
+dist/
+build/
+out/
+*.log
+
+# Editor / IDE settings
+.vscode/
+.idea/
+*.swp
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+
+# Python virtual environments
+venv/
+.env/
+__pycache__/
+
+# Environment variable files
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Test coverage
+coverage/
+*.lcov
+
+# Local databases
+*.sqlite
+*.db
+
+# Version control backups / merge files
+*.orig
+
+# Docker / runtime artifacts
+*.pid
