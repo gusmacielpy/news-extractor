@@ -98,25 +98,31 @@ document.addEventListener('DOMContentLoaded', function() {
    * Extrae la información de la página actual
    */
   function extractNews() {
+    console.log('📰 Popup: Iniciando extracción...');
     showLoading();
 
     // Obtener la pestaña activa
     chrome.tabs.query({ active: true, currentWindow: true }, function(tabs) {
       if (tabs.length === 0) {
+        console.error('❌ Popup: No se encontró pestaña activa');
         showError('No se pudo acceder a la pestaña actual.');
         return;
       }
 
       const activeTab = tabs[0];
+      console.log('📄 Popup: Pestaña activa:', activeTab.url);
 
       // Verificar que no sea una página del navegador
       if (activeTab.url.startsWith('chrome://') || 
           activeTab.url.startsWith('edge://') ||
           activeTab.url.startsWith('about:')) {
+        console.warn('⚠️ Popup: Página del navegador detectada');
         showError('No se puede extraer información de páginas del navegador.');
         return;
       }
 
+      console.log('📤 Popup: Enviando mensaje al content script...');
+      
       // Enviar mensaje al content script
       chrome.tabs.sendMessage(
         activeTab.id,
@@ -124,19 +130,24 @@ document.addEventListener('DOMContentLoaded', function() {
         function(response) {
           // Verificar si hubo un error
           if (chrome.runtime.lastError) {
-            console.error('Error:', chrome.runtime.lastError);
+            console.error('❌ Popup: Error de comunicación:', chrome.runtime.lastError);
             showError('No se pudo comunicar con la página. Intenta recargar la página.');
             return;
           }
 
+          console.log('📥 Popup: Respuesta recibida:', response);
+
           // Procesar la respuesta
           if (response && response.success) {
             if (response.data.title || response.data.image) {
+              console.log('✅ Popup: Mostrando contenido');
               showContent(response.data);
             } else {
+              console.warn('⚠️ Popup: No se encontró información');
               showError('No se encontró información de noticia en esta página.');
             }
           } else {
+            console.error('❌ Popup: Error en la respuesta:', response);
             showError(response && response.error ? response.error : 'Error desconocido.');
           }
         }

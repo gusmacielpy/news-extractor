@@ -194,16 +194,18 @@
    * Función principal que extrae toda la información
    */
   function extractNewsData() {
-    // Esperar a que el DOM esté completamente cargado
-    if (document.readyState === 'loading') {
-      return new Promise((resolve) => {
+    // Siempre retornar una Promesa para consistencia
+    return new Promise((resolve) => {
+      // Esperar a que el DOM esté completamente cargado
+      if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
           resolve(performExtraction());
         });
-      });
-    } else {
-      return performExtraction();
-    }
+      } else {
+        // Si ya está cargado, resolver inmediatamente
+        resolve(performExtraction());
+      }
+    });
   }
 
   function performExtraction() {
@@ -221,17 +223,26 @@
   // Escuchar mensajes del popup
   chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     if (request.action === 'extractNews') {
+      console.log('📰 News Extractor: Recibida solicitud de extracción');
+      
       // Para páginas con JavaScript, esperar un poco más
       setTimeout(() => {
-        extractNewsData().then(data => {
-          sendResponse({ success: true, data: data });
-        }).catch(error => {
-          sendResponse({ success: false, error: error.message });
-        });
+        extractNewsData()
+          .then(data => {
+            console.log('✅ News Extractor: Datos extraídos:', data);
+            sendResponse({ success: true, data: data });
+          })
+          .catch(error => {
+            console.error('❌ News Extractor: Error al extraer:', error);
+            sendResponse({ success: false, error: error.message });
+          });
       }, 500);
       
       return true; // Indica que la respuesta será asíncrona
     }
   });
+
+  // Log de inicialización
+  console.log('📰 News Extractor: Content script cargado');
 
 })();
