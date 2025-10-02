@@ -18,12 +18,22 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
   - Botón de descarga en formato PNG
   - Nombre de archivo limpio basado en el titular
   - Botón "← Volver" para regresar a la vista de extracción
+  - **Código QR con URL de la noticia** _(Actualización)_
+    - Código QR en esquina inferior derecha (80x80px)
+    - Fondo blanco semi-transparente para mejor contraste
+    - Generado via API gratuita de qrserver.com
+    - Permite escanear para acceder directamente a la noticia original
 
 ### 🔧 Cambiado
 - Layout del footer ahora soporta múltiples botones
 - Agregado permiso `host_permissions` en manifest.json para cargar imágenes externas
 - Variable `currentNewsData` para almacenar datos actuales de la noticia
 - Botón "Generar News Card" solo aparece cuando hay imagen disponible
+- **Tipografía mejorada**: Fuente Georgia estilo periodístico (tipo BBC)
+- **Espaciado optimizado**: 
+  - Tamaño de fuente reducido 15% para dar espacio al QR
+  - Padding inferior aumentado a 120px
+  - Mejor distribución de elementos en la composición
 
 ### 🎨 Diseño
 - Nueva vista de News Card con canvas

@@ -65,11 +65,14 @@
 - [ ] Verificar que se muestra la imagen
 - [ ] Verificar que se muestra la fuente
 - [ ] Verificar que el botón "Actualizar" funciona
-- [ ] **Verificar que el botón "Generar News Card" aparece** _(NUEVO)_
-- [ ] **Hacer clic en "Generar News Card"** _(NUEVO)_
-- [ ] **Verificar que se genera la imagen con titular integrado** _(NUEVO)_
-- [ ] **Verificar que el botón "Descargar" funciona** _(NUEVO)_
-- [ ] **Verificar que el botón "Volver" funciona** _(NUEVO)_
+- [ ] **Verificar que el botón "Generar News Card" aparece**
+- [ ] **Hacer clic en "Generar News Card"**
+- [ ] **Verificar que se genera la imagen con titular integrado**
+- [ ] **Verificar que aparece el código QR en la esquina inferior derecha** _(NUEVO)_
+- [ ] **Verificar que el código QR es escaneable** _(NUEVO)_
+- [ ] **Verificar la tipografía profesional (Georgia)** _(NUEVO)_
+- [ ] **Verificar que el botón "Descargar" funciona**
+- [ ] **Verificar que el botón "Volver" funciona**
 
 ### Pruebas en Sitios Reales
 - [ ] Probar en CNN (https://www.cnn.com/)
@@ -166,13 +169,16 @@
 - [x] Spinner de carga animado
 - [x] Soporte para páginas estáticas
 - [x] Soporte para páginas con JavaScript
-- [x] **Generador de News Cards** _(NUEVO v1.1.0)_
+- [x] **Generador de News Cards** _(v1.1.0)_
 - [x] Integración de titular en la imagen
 - [x] Degradado oscuro en la parte inferior
 - [x] Contorno oscuro en las letras
 - [x] Descarga de News Card en PNG
 - [x] Vista previa de News Card
 - [x] Botón de volver desde la vista de News Card
+- [x] **Código QR con URL de la noticia** _(Actualización v1.1.0)_
+- [x] Tipografía profesional estilo BBC (Georgia)
+- [x] Espaciado optimizado para mejor composición
 
 ## 🎯 Próximos Pasos (Opcional)
 

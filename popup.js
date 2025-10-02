@@ -241,11 +241,13 @@ document.addEventListener('DOMContentLoaded', function() {
       // Configurar el texto
       const title = currentNewsData.title;
       const padding = 30;
-      const paddingBottom = 50; // Padding inferior aumentado para mejor estética
+      const paddingBottom = 120; // Padding inferior para dar espacio al código QR
+      const qrSize = 80; // Tamaño del código QR en píxeles
+      const qrPadding = 20; // Separación del QR respecto a los bordes
       const maxWidth = canvas.width - (padding * 2);
       
-      // Calcular el tamaño de fuente dinámicamente basado en el ancho del canvas
-      let fontSize = Math.max(20, Math.min(48, canvas.width / 15));
+      // Calcular el tamaño de fuente dinámicamente (reducido 15% para dar espacio al QR)
+      let fontSize = Math.max(18, Math.min(42, canvas.width / 17));
       // Usar fuente tipo BBC/periódico: Georgia o serif
       ctx.font = `bold ${fontSize}px Georgia, 'Times New Roman', Times, serif`;
       
@@ -297,6 +299,50 @@ document.addEventListener('DOMContentLoaded', function() {
         ctx.fillStyle = '#FFFFFF';
         ctx.fillText(line, padding, y);
       });
+      
+      // Generar y dibujar el código QR con la URL de la noticia
+      if (currentNewsData.url) {
+        console.log('🔲 Generando código QR para:', currentNewsData.url);
+        
+        // Crear imagen del QR code usando la API de qrserver.com
+        const qrImg = new Image();
+        qrImg.crossOrigin = 'anonymous';
+        
+        // URL de la API con parámetros optimizados
+        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${qrSize}x${qrSize}&data=${encodeURIComponent(currentNewsData.url)}&bgcolor=ffffff&color=000000&qzone=1&format=png`;
+        
+        // Esperar a que el QR se cargue y dibujarlo
+        await new Promise((resolve, reject) => {
+          qrImg.onload = () => {
+            // Posición: esquina inferior derecha
+            const qrX = canvas.width - qrSize - qrPadding;
+            const qrY = canvas.height - qrSize - qrPadding;
+            
+            // Dibujar un fondo blanco con borde para el QR (mejor contraste)
+            const qrBgPadding = 5;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+            ctx.fillRect(
+              qrX - qrBgPadding, 
+              qrY - qrBgPadding, 
+              qrSize + (qrBgPadding * 2), 
+              qrSize + (qrBgPadding * 2)
+            );
+            
+            // Dibujar el código QR
+            ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+            
+            console.log('✅ Código QR agregado exitosamente');
+            resolve();
+          };
+          
+          qrImg.onerror = () => {
+            console.warn('⚠️ No se pudo cargar el código QR, continuando sin él');
+            resolve(); // No rechazamos, solo continuamos sin QR
+          };
+          
+          qrImg.src = qrUrl;
+        });
+      }
       
       console.log('✅ News card generada exitosamente');
       

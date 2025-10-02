@@ -74,8 +74,11 @@ Puedes usar cualquier herramienta de diseño gráfico o generadores online de ic
      - El titular integrado en la parte inferior
      - Un degradado oscuro sutil para mejor legibilidad
      - Contorno oscuro en las letras para mayor contraste
+     - **Código QR en la esquina inferior derecha con la URL de la noticia**
+     - Tipografía profesional estilo periodístico (Georgia)
    - Descarga la imagen en formato PNG
    - ¡Lista para compartir en redes sociales!
+   - Cualquiera puede escanear el QR para leer la noticia completa
 
 5. **Actualiza si es necesario**
    - Si la página carga contenido dinámicamente, usa el botón "🔄 Actualizar"

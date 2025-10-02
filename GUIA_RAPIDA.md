@@ -56,12 +56,14 @@ Cuando haces clic en el icono, verás:
 ### Nueva Funcionalidad: News Cards 🎨
 
 **¿Qué es una News Card?**
-Una imagen compuesta que combina la imagen de la noticia con el titular superpuesto, listo para compartir en redes sociales.
+Una imagen compuesta que combina la imagen de la noticia con el titular superpuesto y un código QR para acceder a la fuente, listo para compartir en redes sociales.
 
 **Características:**
 - ✨ Titular integrado en la parte inferior de la imagen
 - 🌓 Fondo degradado oscuro sutil para mejorar legibilidad
 - 🖋️ Contorno oscuro en las letras para mayor contraste
+- 🔲 Código QR con la URL de la noticia (esquina inferior derecha)
+- 📝 Tipografía profesional estilo periodístico (Georgia)
 - 📥 Descarga directa en formato PNG
 - 📱 Listo para compartir en cualquier red social
 
