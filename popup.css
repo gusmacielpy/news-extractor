@@ -152,6 +152,9 @@ footer {
   padding: 15px 20px;
   border-top: 1px solid #e0e0e0;
   background: #fafafa;
+  display: flex;
+  gap: 10px;
+  flex-direction: column;
 }
 
 .btn {
@@ -175,6 +178,43 @@ footer {
 
 .btn:active {
   transform: translateY(0);
+}
+
+.btn-secondary {
+  background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+  box-shadow: 0 2px 5px rgba(108, 117, 125, 0.3);
+}
+
+.btn-secondary:hover {
+  box-shadow: 0 4px 8px rgba(108, 117, 125, 0.4);
+}
+
+/* News Card View */
+.news-card-view {
+  background: white;
+  min-height: 100vh;
+  width: 400px;
+}
+
+.news-card-container {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.news-card-canvas {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.news-card-actions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
 }
 
 /* Scrollbar styling */

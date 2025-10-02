@@ -5,6 +5,44 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.1.0] - 2025-10-02
+
+### ✨ Añadido
+- **Generador de News Cards**: Nueva funcionalidad para crear imágenes profesionales con titular integrado
+  - Botón "🎨 Generar News Card" en el popup
+  - Degradado oscuro sutil en la parte inferior de la imagen (40% de altura)
+  - Titular con contorno oscuro para mejor legibilidad
+  - Texto adaptativo que ajusta tamaño según ancho de imagen
+  - División automática en líneas (máximo 4 líneas)
+  - Vista previa de la news card generada
+  - Botón de descarga en formato PNG
+  - Nombre de archivo limpio basado en el titular
+  - Botón "← Volver" para regresar a la vista de extracción
+
+### 🔧 Cambiado
+- Layout del footer ahora soporta múltiples botones
+- Agregado permiso `host_permissions` en manifest.json para cargar imágenes externas
+- Variable `currentNewsData` para almacenar datos actuales de la noticia
+- Botón "Generar News Card" solo aparece cuando hay imagen disponible
+
+### 🎨 Diseño
+- Nueva vista de News Card con canvas
+- Estilos para botones secundarios (btn-secondary)
+- Footer con diseño en columna para múltiples botones
+- Canvas responsivo con bordes redondeados y sombra
+- Animaciones para transiciones entre vistas
+
+### 🐛 Corregido
+- Manejo de errores CORS al cargar imágenes externas
+- Método alternativo usando fetch + blob para evitar problemas de CORS
+- Cleanup de objetos URL blob después de generar la card
+
+### 📚 Documentación
+- Actualizado README.md con información sobre News Cards
+- Actualizado GUIA_RAPIDA.md con instrucciones de uso
+- Agregados casos de uso para Community Managers
+- Nuevas secciones de solución de problemas
+
 ## [1.0.0] - 2025-10-02
 
 ### ✨ Añadido
@@ -61,7 +99,9 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Próximas Versiones]
 
-### 🚀 Planeado para v1.1.0
+### 🚀 Planeado para v1.2.0
+- [ ] Personalización del estilo de las News Cards (fuentes, colores)
+- [ ] Agregar logo o marca de agua a las News Cards
 - [ ] Exportar información a JSON
 - [ ] Exportar información a CSV
 - [ ] Copiar al portapapeles
@@ -69,6 +109,15 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - [ ] Modo oscuro
 
 ### 🎯 Planeado para v1.2.0
+- [ ] Personalización del estilo de las News Cards (fuentes, colores)
+- [ ] Agregar logo o marca de agua a las News Cards
+- [ ] Exportar información a JSON
+- [ ] Exportar información a CSV
+- [ ] Copiar al portapapeles
+- [ ] Historial de noticias extraídas
+- [ ] Modo oscuro
+
+### 🌟 Planeado para v1.3.0
 - [ ] Extracción de autor
 - [ ] Extracción de fecha de publicación
 - [ ] Extracción de tiempo de lectura

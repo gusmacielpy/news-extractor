@@ -65,6 +65,11 @@
 - [ ] Verificar que se muestra la imagen
 - [ ] Verificar que se muestra la fuente
 - [ ] Verificar que el botón "Actualizar" funciona
+- [ ] **Verificar que el botón "Generar News Card" aparece** _(NUEVO)_
+- [ ] **Hacer clic en "Generar News Card"** _(NUEVO)_
+- [ ] **Verificar que se genera la imagen con titular integrado** _(NUEVO)_
+- [ ] **Verificar que el botón "Descargar" funciona** _(NUEVO)_
+- [ ] **Verificar que el botón "Volver" funciona** _(NUEVO)_
 
 ### Pruebas en Sitios Reales
 - [ ] Probar en CNN (https://www.cnn.com/)
@@ -161,16 +166,26 @@
 - [x] Spinner de carga animado
 - [x] Soporte para páginas estáticas
 - [x] Soporte para páginas con JavaScript
+- [x] **Generador de News Cards** _(NUEVO v1.1.0)_
+- [x] Integración de titular en la imagen
+- [x] Degradado oscuro en la parte inferior
+- [x] Contorno oscuro en las letras
+- [x] Descarga de News Card en PNG
+- [x] Vista previa de News Card
+- [x] Botón de volver desde la vista de News Card
 
 ## 🎯 Próximos Pasos (Opcional)
 
 ### Mejoras Futuras
+- [ ] Personalización de News Cards (fuentes, colores)
+- [ ] Agregar logo/marca de agua a News Cards
 - [ ] Exportar a JSON/CSV
 - [ ] Historial de noticias
 - [ ] Extraer autor y fecha
 - [ ] Modo oscuro
 - [ ] Configuración de usuario
 - [ ] Integración con servicios externos
+- [ ] Compartir directamente en redes sociales
 
 ### Publicación
 - [ ] Crear capturas de pantalla para Chrome Web Store
@@ -184,13 +199,14 @@
 ## ✅ Estado Final
 
 **Fecha:** 2 de Octubre, 2025
-**Versión:** 1.0.0
+**Versión:** 1.1.0
 **Estado:** ✅ COMPLETO Y LISTO PARA USAR
 
 **Archivos Totales:** 20+
-**Líneas de Código:** ~800
+**Líneas de Código:** ~1000+
 **Documentación:** Completa en español
 **Iconos:** Generados ✅
+**News Cards:** Implementado ✅
 **Pruebas:** Pendientes (por el usuario)
 
 ---

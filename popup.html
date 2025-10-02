@@ -37,7 +37,19 @@
     
     <footer>
       <button id="refresh" class="btn">🔄 Actualizar</button>
+      <button id="generateCard" class="btn btn-secondary hidden">🎨 Generar News Card</button>
     </footer>
+  </div>
+  
+  <!-- Vista de la News Card generada -->
+  <div id="newsCardView" class="news-card-view hidden">
+    <div class="news-card-container">
+      <canvas id="newsCardCanvas" class="news-card-canvas"></canvas>
+      <div class="news-card-actions">
+        <button id="downloadCard" class="btn">💾 Descargar</button>
+        <button id="backToNews" class="btn btn-secondary">← Volver</button>
+      </div>
+    </div>
   </div>
   
   <script src="popup.js"></script>

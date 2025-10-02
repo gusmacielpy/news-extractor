@@ -49,27 +49,74 @@ Cuando haces clic en el icono, verás:
 │  URL: [enlace]                 │
 │                                 │
 │  [ 🔄 Actualizar ]             │
+│  [ 🎨 Generar News Card ]      │
 └─────────────────────────────────┘
 ```
 
-### Funciones del Botón Actualizar
+### Nueva Funcionalidad: News Cards 🎨
+
+**¿Qué es una News Card?**
+Una imagen compuesta que combina la imagen de la noticia con el titular superpuesto, listo para compartir en redes sociales.
+
+**Características:**
+- ✨ Titular integrado en la parte inferior de la imagen
+- 🌓 Fondo degradado oscuro sutil para mejorar legibilidad
+- 🖋️ Contorno oscuro en las letras para mayor contraste
+- 📥 Descarga directa en formato PNG
+- 📱 Listo para compartir en cualquier red social
+
+**Cómo Generar una News Card:**
+1. Haz clic en el icono de la extensión en una noticia
+2. Espera a que se extraiga el título y la imagen
+3. Haz clic en el botón **"🎨 Generar News Card"**
+4. Verás la vista previa de la news card generada
+5. Haz clic en **"💾 Descargar"** para guardar la imagen
+6. Usa **"← Volver"** para regresar a la vista de extracción
+
+**Ejemplo de Uso:**
+```
+[Vista de Extracción] 
+    ↓
+[Click en "Generar News Card"]
+    ↓
+[Vista Previa de la News Card]
+    ↓
+[Descargar] → news-card-titulo-de-la-noticia.png
+```
+
+### Funciones de los Botones
+
+**🔄 Actualizar**
 - Si la página carga contenido dinámicamente
 - Si cambiaste de artículo sin cerrar el popup
 - Si quieres forzar una nueva extracción
+
+**🎨 Generar News Card** (Nuevo)
+- Crea una imagen combinada con titular y foto
+- Solo aparece cuando hay imagen disponible
+- Genera una imagen lista para compartir
 
 ## 🎯 Casos de Uso
 
 ### Para Investigadores
 - Guarda rápidamente títulos e imágenes de artículos
 - Recopila fuentes para bibliografías
+- **Nuevo:** Genera news cards para presentaciones
 
 ### Para Periodistas
 - Verifica metadatos de artículos
 - Compara cómo diferentes sitios presentan la misma noticia
+- **Nuevo:** Crea cards visuales para compartir en redes
 
 ### Para Redes Sociales
 - Obtén títulos e imágenes optimizados para compartir
 - Verifica qué información se mostrará al compartir
+- **Nuevo:** Genera imágenes profesionales con titular integrado
+
+### Para Community Managers
+- **Nuevo:** Crea contenido visual rápido para redes sociales
+- **Nuevo:** Comparte noticias con branding consistente
+- **Nuevo:** Ahorra tiempo en diseño gráfico
 
 ### Para Desarrolladores
 - Verifica Open Graph tags
@@ -113,6 +160,14 @@ La extensión intenta extraer información en este orden:
 ### No funciona en páginas chrome://
 - **Causa:** Las extensiones no pueden acceder a páginas internas de Chrome
 - **Solución:** Es una limitación de seguridad (normal)
+
+### El botón "Generar News Card" no aparece
+- **Causa:** No hay imagen disponible en la noticia
+- **Solución:** Solo funciona cuando hay imagen destacada
+
+### Error al generar la News Card
+- **Causa:** Problemas de CORS con la imagen externa
+- **Solución:** La extensión intenta múltiples métodos, algunos sitios bloquean esto por seguridad
 
 ## 🎨 Personalización
 

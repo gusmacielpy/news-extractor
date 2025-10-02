@@ -9,6 +9,7 @@ Una extensión de Chrome que extrae automáticamente el titular y la imagen dest
 - 🔍 **Múltiples Estrategias**: Utiliza Open Graph, Twitter Cards, Schema.org y selectores DOM
 - 💅 **Interfaz Moderna**: Diseño limpio y profesional con gradientes y animaciones
 - ⚡ **Rápido y Ligero**: Mínimo impacto en el rendimiento del navegador
+- 🎨 **Generador de News Cards** _(NUEVO)_: Crea imágenes profesionales con titular integrado para redes sociales
 
 ## 🚀 Instalación
 
@@ -66,7 +67,17 @@ Puedes usar cualquier herramienta de diseño gráfico o generadores online de ic
    - La imagen destacada (si está disponible)
    - La fuente y la URL del artículo
 
-4. **Actualiza si es necesario**
+4. **Genera una News Card** _(NUEVO)_ 🎨
+   - Haz clic en el botón "🎨 Generar News Card"
+   - La extensión creará una imagen profesional con:
+     - La imagen de la noticia como fondo
+     - El titular integrado en la parte inferior
+     - Un degradado oscuro sutil para mejor legibilidad
+     - Contorno oscuro en las letras para mayor contraste
+   - Descarga la imagen en formato PNG
+   - ¡Lista para compartir en redes sociales!
+
+5. **Actualiza si es necesario**
    - Si la página carga contenido dinámicamente, usa el botón "🔄 Actualizar"
 
 ## 🔧 Cómo Funciona
@@ -156,7 +167,10 @@ news_extractor/
 - [ ] Integración con servicios de lectura posterior (Pocket, Instapaper)
 - [ ] Modo oscuro
 - [ ] Traducción automática de títulos
-- [ ] Compartir en redes sociales
+- [ ] Compartir en redes sociales directamente desde la extensión
+- [x] **Generador de News Cards** ✅ _(Completado)_
+- [ ] Personalización del estilo de las News Cards (fuentes, colores)
+- [ ] Agregar logo o marca de agua a las News Cards
 
 ## 📝 Licencia
 
