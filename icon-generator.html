@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Icon Generator</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #f0f0f0;
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+    
+    .container {
+      text-align: center;
+    }
+    
+    .icon-preview {
+      display: flex;
+      gap: 30px;
+      justify-content: center;
+      margin: 30px 0;
+    }
+    
+    .icon-box {
+      text-align: center;
+    }
+    
+    .icon {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 20%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+      position: relative;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    
+    .icon::before {
+      content: '📰';
+      position: absolute;
+    }
+    
+    .icon-16 {
+      width: 16px;
+      height: 16px;
+    }
+    
+    .icon-16::before {
+      font-size: 12px;
+    }
+    
+    .icon-48 {
+      width: 48px;
+      height: 48px;
+    }
+    
+    .icon-48::before {
+      font-size: 32px;
+    }
+    
+    .icon-128 {
+      width: 128px;
+      height: 128px;
+    }
+    
+    .icon-128::before {
+      font-size: 90px;
+    }
+    
+    canvas {
+      border: 2px solid #ddd;
+      margin: 10px;
+      display: block;
+      margin: 10px auto;
+    }
+    
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 5px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+    
+    .instructions {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px auto;
+      max-width: 600px;
+      text-align: left;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .instructions h2 {
+      color: #667eea;
+      margin-top: 0;
+    }
+    
+    .instructions ol {
+      line-height: 1.8;
+    }
+    
+    .canvas-container {
+      display: none;
+      margin: 20px 0;
+    }
+    
+    .canvas-container.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎨 Generador de Iconos para News Extractor</h1>
+    
+    <div class="icon-preview">
+      <div class="icon-box">
+        <div class="icon icon-16"></div>
+        <p>16x16</p>
+      </div>
+      <div class="icon-box">
+        <div class="icon icon-48"></div>
+        <p>48x48</p>
+      </div>
+      <div class="icon-box">
+        <div class="icon icon-128"></div>
+        <p>128x128</p>
+      </div>
+    </div>
+    
+    <div>
+      <button onclick="generateAllIcons()">🎨 Generar Todos los Iconos</button>
+    </div>
+    
+    <div id="canvasContainer" class="canvas-container">
+      <h3>Haz clic derecho sobre cada canvas y selecciona "Guardar imagen como..."</h3>
+      <div>
+        <p><strong>icon16.png</strong></p>
+        <canvas id="canvas16" width="16" height="16"></canvas>
+        <button onclick="downloadIcon(16)">⬇️ Descargar icon16.png</button>
+      </div>
+      <div>
+        <p><strong>icon48.png</strong></p>
+        <canvas id="canvas48" width="48" height="48"></canvas>
+        <button onclick="downloadIcon(48)">⬇️ Descargar icon48.png</button>
+      </div>
+      <div>
+        <p><strong>icon128.png</strong></p>
+        <canvas id="canvas128" width="128" height="128"></canvas>
+        <button onclick="downloadIcon(128)">⬇️ Descargar icon128.png</button>
+      </div>
+    </div>
+    
+    <div class="instructions">
+      <h2>📋 Instrucciones</h2>
+      <ol>
+        <li>Haz clic en el botón "Generar Todos los Iconos"</li>
+        <li>Aparecerán 3 canvas con los iconos generados</li>
+        <li>Haz clic en cada botón de descarga para guardar el PNG</li>
+        <li>Guarda los archivos como:
+          <ul>
+            <li><code>icon16.png</code></li>
+            <li><code>icon48.png</code></li>
+            <li><code>icon128.png</code></li>
+          </ul>
+        </li>
+        <li>Mueve los archivos a la carpeta <code>icons/</code> del proyecto</li>
+        <li>¡Carga la extensión en Chrome!</li>
+      </ol>
+      <p><strong>Nota:</strong> Los iconos usan emoji 📰 con un fondo degradado morado-azul.</p>
+    </div>
+  </div>
+
+  <script>
+    function drawIcon(canvas, size) {
+      const ctx = canvas.getContext('2d');
+      
+      // Fondo degradado
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#667eea');
+      gradient.addColorStop(1, '#764ba2');
+      
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+      
+      // Emoji
+      const fontSize = size * 0.7;
+      ctx.font = `${fontSize}px Arial`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('📰', size / 2, size / 2);
+    }
+    
+    function generateAllIcons() {
+      const sizes = [16, 48, 128];
+      sizes.forEach(size => {
+        const canvas = document.getElementById(`canvas${size}`);
+        drawIcon(canvas, size);
+      });
+      
+      document.getElementById('canvasContainer').classList.add('active');
+    }
+    
+    function downloadIcon(size) {
+      const canvas = document.getElementById(`canvas${size}`);
+      const link = document.createElement('a');
+      link.download = `icon${size}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+  </script>
+</body>
+</html>

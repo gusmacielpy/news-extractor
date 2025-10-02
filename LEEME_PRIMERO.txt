@@ -1,0 +1,162 @@
+================================================================================
+                        📰 NEWS EXTRACTOR 
+        Extension de Chrome para Extraer Titulares e Imagenes de Noticias
+================================================================================
+
+¡BIENVENIDO! 🎉
+
+Esta extension de Chrome te permite extraer automaticamente el titular y la
+imagen destacada de cualquier noticia en internet.
+
+--------------------------------------------------------------------------------
+                        🚀 INSTALACION RAPIDA
+--------------------------------------------------------------------------------
+
+OPCION 1: Usar los Scripts Automaticos (Recomendado)
+  
+  1. Haz doble clic en: ABRIR_CHROME_EXTENSIONES.bat
+  2. En Chrome:
+     - Activa "Modo de desarrollador" (esquina superior derecha)
+     - Clic en "Cargar extension sin empaquetar"
+     - Selecciona ESTA carpeta
+  3. ¡Listo!
+
+OPCION 2: Manual
+
+  1. Abre Chrome y ve a: chrome://extensions/
+  2. Activa "Modo de desarrollador"
+  3. Clic en "Cargar extension sin empaquetar"
+  4. Selecciona esta carpeta
+  5. ¡Listo!
+
+--------------------------------------------------------------------------------
+                        ✅ PROBAR LA EXTENSION
+--------------------------------------------------------------------------------
+
+OPCION 1: Pagina de Prueba Incluida
+
+  1. Haz doble clic en: PROBAR_EXTENSION.bat
+     (O abre test-page.html en Chrome manualmente)
+  2. Haz clic en el icono de la extension
+  3. Veras el titulo y la imagen extraidos
+
+OPCION 2: Sitios Web Reales
+
+  Ve a cualquiera de estos sitios y prueba:
+  - https://www.cnn.com/
+  - https://www.bbc.com/news
+  - https://techcrunch.com/
+  - https://medium.com/
+
+--------------------------------------------------------------------------------
+                        📚 DOCUMENTACION
+--------------------------------------------------------------------------------
+
+README.md           - Documentacion completa del proyecto
+GUIA_RAPIDA.md      - Guia rapida de uso
+INSTALACION.md      - Guia detallada de instalacion
+CHANGELOG.md        - Historial de versiones
+
+--------------------------------------------------------------------------------
+                        📁 ARCHIVOS PRINCIPALES
+--------------------------------------------------------------------------------
+
+manifest.json       - Configuracion de la extension (Manifest V3)
+popup.html          - Interfaz del popup
+popup.css           - Estilos del popup
+popup.js            - Logica del popup
+content.js          - Script que extrae informacion de las paginas
+icons/              - Iconos de la extension (ya generados)
+
+--------------------------------------------------------------------------------
+                        🎯 FUNCIONALIDADES
+--------------------------------------------------------------------------------
+
+✅ Extrae titulares de noticias automaticamente
+✅ Extrae imagenes destacadas
+✅ Funciona con paginas estaticas y dinamicas (JavaScript/React/Vue/etc.)
+✅ Detecta Open Graph tags
+✅ Detecta Twitter Cards
+✅ Detecta Schema.org JSON-LD
+✅ Interfaz moderna con diseño gradiente
+✅ Boton de actualizacion
+✅ Muestra fuente y URL del articulo
+
+--------------------------------------------------------------------------------
+                        🔒 PRIVACIDAD
+--------------------------------------------------------------------------------
+
+✅ No recopila datos personales
+✅ No envia informacion a internet
+✅ Todo el procesamiento es local
+✅ Codigo abierto y auditable
+✅ Permisos minimos necesarios
+
+--------------------------------------------------------------------------------
+                        💡 TIPS
+--------------------------------------------------------------------------------
+
+• Fija la extension para acceso rapido:
+  - Clic en el icono de puzzle (🧩) en Chrome
+  - Busca "News Extractor"
+  - Haz clic en el pin 📌
+
+• Si modificas archivos de la extension:
+  - Ve a chrome://extensions/
+  - Haz clic en el boton de actualizar (🔄)
+
+• Para ver logs de debug:
+  - Click derecho en el icono de la extension
+  - Selecciona "Inspeccionar popup"
+
+--------------------------------------------------------------------------------
+                        🐛 PROBLEMAS COMUNES
+--------------------------------------------------------------------------------
+
+❌ "No se puede comunicar con la pagina"
+   → Recarga la pagina web (F5)
+
+❌ La imagen no aparece
+   → Usa el boton "Actualizar" del popup
+
+❌ No funciona en chrome://
+   → Las extensiones no pueden acceder a paginas internas de Chrome
+
+❌ "Error al cargar la extension"
+   → Verifica que todos los archivos esten en la carpeta
+
+--------------------------------------------------------------------------------
+                        🎨 PERSONALIZACION
+--------------------------------------------------------------------------------
+
+Iconos:
+  - Ejecuta: generate_icons.ps1
+  - O edita los PNG en la carpeta icons/
+
+Colores:
+  - Edita popup.css
+  - Busca los gradientes (#667eea, #764ba2)
+
+Ancho del Popup:
+  - Edita popup.css (linea 12)
+  - Cambia "width: 400px"
+
+--------------------------------------------------------------------------------
+                        📞 SOPORTE
+--------------------------------------------------------------------------------
+
+¿Necesitas ayuda?
+  1. Lee la documentacion en README.md
+  2. Revisa INSTALACION.md
+  3. Abre un issue en GitHub
+
+--------------------------------------------------------------------------------
+                        ⭐ IMPORTANTE
+--------------------------------------------------------------------------------
+
+Los iconos ya estan generados en la carpeta icons/
+¡No necesitas hacer nada mas para instalar la extension!
+
+================================================================================
+                    ¡Disfruta extrayendo noticias! 📰✨
+================================================================================
