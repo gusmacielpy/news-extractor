@@ -486,33 +486,59 @@ document.addEventListener('DOMContentLoaded', async function() {
       ctx.fillStyle = gradient;
       ctx.fillRect(0, canvas.height - gradientHeight, canvas.width, gradientHeight);
       
-      // Configurar el texto
-      const padding = 30;
-      const qrSize = 80;
-      const qrPadding = 20;
-      const qrTotalSpace = qrSize + (qrPadding * 2); // Espacio reservado para QR
-      const paddingBottom = summaryToUse ? 180 : 120;
-      const maxWidth = canvas.width - (padding * 2) - qrTotalSpace; // Restar espacio del QR
+      // ==== SISTEMA DE LAYOUT PROPORCIONAL ====
+      // Todo se calcula basado en las dimensiones de la imagen
+      const padding = Math.max(20, canvas.width * 0.03); // 3% del ancho
+      const qrSize = Math.min(120, Math.max(60, canvas.width * 0.08)); // 8% del ancho
+      const qrPadding = padding;
+      const qrTotalWidth = qrSize + qrPadding;
       
-      // Título - Aumentar rango de tamaño para que sea más proporcional
-      let fontSize = Math.max(24, Math.min(72, canvas.width / 12));
+      // Área disponible para texto (lado izquierdo, sin invadir QR)
+      const textAreaWidth = canvas.width - (padding * 2) - qrTotalWidth;
+      
+      // Altura disponible en la parte inferior (20% de la imagen)
+      const bottomAreaHeight = canvas.height * 0.20;
+      const textStartY = canvas.height - bottomAreaHeight + padding;
+      
+      // Tamaño de fuente proporcional (entre 2.5% y 5.5% del ancho)
+      const fontSize = Math.max(canvas.width * 0.025, Math.min(canvas.width * 0.055, 72));
+      const lineHeight = fontSize * 1.25;
+      
       ctx.font = `bold ${fontSize}px Georgia, 'Times New Roman', Times, serif`;
+      ctx.textBaseline = 'top';
       
-      const titleLines = wrapText(ctx, titleToUse, maxWidth);
-      const maxTitleLines = 4;
+      // Calcular líneas del título
+      const titleLines = wrapText(ctx, titleToUse, textAreaWidth);
+      
+      // Calcular cuántas líneas caben en el área disponible
+      const availableHeightForText = bottomAreaHeight - (padding * 2);
+      let maxTitleLines = Math.floor(availableHeightForText / lineHeight);
+      
+      // Si hay resumen, reservar espacio para él
+      if (summaryToUse) {
+        const summaryFontSize = fontSize * 0.55;
+        const summaryLineHeight = summaryFontSize * 1.3;
+        const summaryLinesNeeded = 2;
+        const summaryHeight = summaryLinesNeeded * summaryLineHeight + padding;
+        const remainingHeightForTitle = availableHeightForText - summaryHeight;
+        maxTitleLines = Math.floor(remainingHeightForTitle / lineHeight);
+      }
+      
+      maxTitleLines = Math.max(2, Math.min(maxTitleLines, 4)); // Entre 2 y 4 líneas
+      
+      // Truncar título si es necesario
       if (titleLines.length > maxTitleLines) {
         titleLines.length = maxTitleLines;
         titleLines[maxTitleLines - 1] = titleLines[maxTitleLines - 1].slice(0, -3) + '...';
       }
       
-      const lineHeight = fontSize * 1.3;
-      let currentY = canvas.height - paddingBottom;
-      
       // Dibujar título
-      ctx.textBaseline = 'top';
+      let currentY = textStartY;
+      const strokeWidth = Math.max(3, fontSize / 15);
+      
       titleLines.forEach((line) => {
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.8)';
-        ctx.lineWidth = Math.max(4, fontSize / 12); // Contorno proporcional
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+        ctx.lineWidth = strokeWidth;
         ctx.strokeText(line, padding, currentY);
         
         ctx.fillStyle = '#FFFFFF';
@@ -523,13 +549,14 @@ document.addEventListener('DOMContentLoaded', async function() {
       
       // Dibujar resumen si está seleccionado
       if (summaryToUse) {
-        currentY += 15; // Espacio entre título y resumen
+        currentY += padding * 0.5; // Espacio entre título y resumen
         
-        const summaryFontSize = Math.max(12, fontSize * 0.6);
+        const summaryFontSize = fontSize * 0.55;
+        const summaryLineHeight = summaryFontSize * 1.3;
         ctx.font = `${summaryFontSize}px Georgia, 'Times New Roman', Times, serif`;
         
-        const summaryLines = wrapText(ctx, summaryToUse, maxWidth);
-        const maxSummaryLines = 3;
+        const summaryLines = wrapText(ctx, summaryToUse, textAreaWidth);
+        const maxSummaryLines = 2;
         
         for (let i = 0; i < Math.min(summaryLines.length, maxSummaryLines); i++) {
           let line = summaryLines[i];
@@ -537,32 +564,32 @@ document.addEventListener('DOMContentLoaded', async function() {
             line = line.slice(0, -3) + '...';
           }
           
-          ctx.strokeStyle = 'rgba(0, 0, 0, 0.8)';
-          ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+          ctx.lineWidth = Math.max(2, summaryFontSize / 18);
           ctx.strokeText(line, padding, currentY);
           
           ctx.fillStyle = '#E0E0E0';
           ctx.fillText(line, padding, currentY);
           
-          currentY += summaryFontSize * 1.4;
+          currentY += summaryLineHeight;
         }
       }
       
-      // Generar y dibujar el código QR
+      // Generar y dibujar el código QR (lado derecho, centrado verticalmente en el área de texto)
       if (currentNewsData.url) {
-        // qrSize y qrPadding ya definidos arriba
-        
         const qrImg = new Image();
         qrImg.crossOrigin = 'anonymous';
         
-        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${qrSize}x${qrSize}&data=${encodeURIComponent(currentNewsData.url)}&bgcolor=ffffff&color=000000&qzone=1&format=png`;
+        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${Math.round(qrSize)}x${Math.round(qrSize)}&data=${encodeURIComponent(currentNewsData.url)}&bgcolor=ffffff&color=000000&qzone=1&format=png`;
         
         await new Promise((resolve) => {
           qrImg.onload = () => {
+            // Posicionar QR en esquina inferior derecha
             const qrX = canvas.width - qrSize - qrPadding;
             const qrY = canvas.height - qrSize - qrPadding;
             
-            const qrBgPadding = 5;
+            // Fondo blanco para el QR (proporcional)
+            const qrBgPadding = Math.max(3, qrSize * 0.05);
             ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
             ctx.fillRect(
               qrX - qrBgPadding, 
