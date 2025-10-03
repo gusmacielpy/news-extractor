@@ -191,6 +191,130 @@
   }
 
   /**
+   * Extrae el texto del cuerpo de la noticia, limpiando elementos secundarios
+   */
+  function extractArticleText() {
+    // Estrategia 1: Schema.org JSON-LD
+    const jsonLdScripts = document.querySelectorAll('script[type="application/ld+json"]');
+    for (const script of jsonLdScripts) {
+      try {
+        const data = JSON.parse(script.textContent);
+        if (data.articleBody) {
+          return cleanText(data.articleBody);
+        }
+      } catch (e) {
+        // Ignorar errores de parsing
+      }
+    }
+
+    // Estrategia 2: Selectores comunes de artículos
+    const articleSelectors = [
+      'article[class*="content"]',
+      'article[class*="body"]',
+      'article[class*="text"]',
+      '.article-content',
+      '.article-body',
+      '.post-content',
+      '.entry-content',
+      '[itemprop="articleBody"]',
+      'article',
+      '.content',
+      'main article'
+    ];
+
+    for (const selector of articleSelectors) {
+      const element = document.querySelector(selector);
+      if (element) {
+        // Clonar el elemento para no modificar el DOM original
+        const clone = element.cloneNode(true);
+        
+        // Eliminar elementos no deseados
+        const unwantedSelectors = [
+          'script',
+          'style',
+          'iframe',
+          'nav',
+          'aside',
+          'footer',
+          'header',
+          '.advertisement',
+          '.ad',
+          '.social-share',
+          '.related-articles',
+          '.comments',
+          '.sidebar',
+          '[class*="ad-"]',
+          '[id*="ad-"]',
+          '[class*="social"]',
+          '[class*="share"]',
+          '[class*="related"]',
+          '[class*="recommended"]'
+        ];
+
+        unwantedSelectors.forEach(sel => {
+          clone.querySelectorAll(sel).forEach(el => el.remove());
+        });
+
+        // Extraer solo los párrafos y encabezados
+        const textElements = clone.querySelectorAll('p, h1, h2, h3, h4, h5, h6');
+        let text = '';
+        textElements.forEach(el => {
+          const elementText = el.textContent.trim();
+          if (elementText.length > 20) { // Filtrar líneas muy cortas
+            text += elementText + '\n\n';
+          }
+        });
+
+        if (text.trim().length > 200) { // Verificar que tengamos suficiente contenido
+          return cleanText(text);
+        }
+      }
+    }
+
+    // Estrategia 3: Fallback - extraer todos los párrafos largos del body
+    const paragraphs = document.querySelectorAll('p');
+    let text = '';
+    paragraphs.forEach(p => {
+      const pText = p.textContent.trim();
+      // Filtrar párrafos que parecen ser contenido principal
+      if (pText.length > 50 && !isLikelyNotContent(p)) {
+        text += pText + '\n\n';
+      }
+    });
+
+    return text.trim() ? cleanText(text) : null;
+  }
+
+  /**
+   * Verifica si un elemento probablemente no es contenido del artículo
+   */
+  function isLikelyNotContent(element) {
+    const text = element.textContent.toLowerCase();
+    const classAndId = (element.className + ' ' + element.id).toLowerCase();
+    
+    // Patrones que indican que no es contenido principal
+    const notContentPatterns = [
+      'cookie', 'privacy', 'subscribe', 'newsletter', 
+      'advertisement', 'sponsored', 'related', 'recommended',
+      'share', 'social', 'comment', 'sidebar', 'footer', 'header'
+    ];
+
+    return notContentPatterns.some(pattern => 
+      classAndId.includes(pattern) || text.includes(pattern)
+    );
+  }
+
+  /**
+   * Limpia y normaliza el texto extraído
+   */
+  function cleanText(text) {
+    return text
+      .replace(/\s+/g, ' ')           // Normalizar espacios
+      .replace(/\n{3,}/g, '\n\n')     // Máximo dos saltos de línea
+      .trim();
+  }
+
+  /**
    * Función principal que extrae toda la información
    */
   function extractNewsData() {
@@ -214,6 +338,7 @@
       image: extractImage(),
       url: window.location.href,
       siteName: extractSiteName(),
+      articleText: extractArticleText(),
       timestamp: new Date().toISOString()
     };
 
