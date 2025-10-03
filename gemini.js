@@ -139,6 +139,9 @@ class GeminiService {
               result.alternativeTitles = result.alternativeTitles.slice(0, 5);
             }
 
+            // Validar y truncar el resumen si excede 250 palabras
+            result.summary = this.validateAndTruncateSummary(result.summary, 250);
+
             console.log('✅ Análisis completado:', result);
             return result;
           } catch (parseError) {
@@ -163,7 +166,7 @@ class GeminiService {
     return `Eres un asistente especializado en análisis y reescritura de noticias periodísticas.
 
 Analiza la siguiente noticia y genera:
-1. Un resumen conciso de MÁXIMO 250 palabras que capture los puntos más importantes
+1. Un resumen ESTRICTAMENTE LIMITADO a 250 palabras (contadas) que capture los puntos más importantes
 2. Exactamente 5 títulos alternativos creativos y atractivos para la misma noticia
 
 **TÍTULO ORIGINAL:**
@@ -175,7 +178,7 @@ ${newsData.articleText}
 **IMPORTANTE:** Debes responder ÚNICAMENTE con un objeto JSON válido con la siguiente estructura exacta, sin ningún texto adicional antes o después:
 
 {
-  "summary": "Tu resumen aquí (máximo 250 palabras)",
+  "summary": "Tu resumen aquí (MÁXIMO 250 PALABRAS - CUENTA LAS PALABRAS ANTES DE RESPONDER)",
   "alternativeTitles": [
     "Título alternativo 1",
     "Título alternativo 2",
@@ -185,18 +188,24 @@ ${newsData.articleText}
   ]
 }
 
-Criterios para el resumen:
-- Máximo 250 palabras
-- Lenguaje claro y directo
-- Captura los puntos clave de la noticia
+⚠️ REGLAS ESTRICTAS PARA EL RESUMEN:
+- LÍMITE ABSOLUTO: 250 palabras (ni una más)
+- Cuenta cada palabra antes de enviar la respuesta
+- Si tu resumen supera 250 palabras, REDUCE el contenido
+- Es mejor un resumen de 200 palabras completo que uno de 300 incompleto
+- Prioriza la información más importante y relevante
+- Lenguaje claro, directo y conciso
 - Mantén la objetividad periodística
+- NO incluyas información secundaria si te acercas al límite
 
 Criterios para los títulos alternativos:
 - Sean atractivos y llamativos
 - Mantengan la precisión de la información
-- Varíen en estilo (informativo, impactante, curioso, etc.)
+- Varíen en estilo (informativo, impactante, curioso, descriptivo, creativo)
 - Sean concisos (idealmente menos de 80 caracteres)
-- No uses clickbait engañoso`;
+- No uses clickbait engañoso
+
+RECUERDA: El resumen NO DEBE exceder las 250 palabras bajo ninguna circunstancia.`;
   }
 
   /**
@@ -217,6 +226,63 @@ Criterios para los títulos alternativos:
     }
     
     return true;
+  }
+
+  /**
+   * Cuenta las palabras en un texto
+   */
+  countWords(text) {
+    if (!text || typeof text !== 'string') {
+      return 0;
+    }
+    
+    // Normalizar espacios y eliminar puntuación al final
+    const cleanText = text.trim().replace(/\s+/g, ' ');
+    
+    // Dividir por espacios y filtrar elementos vacíos
+    const words = cleanText.split(' ').filter(word => word.length > 0);
+    
+    return words.length;
+  }
+
+  /**
+   * Valida y trunca el resumen si excede el límite de palabras
+   */
+  validateAndTruncateSummary(summary, maxWords = 250) {
+    if (!summary || typeof summary !== 'string') {
+      return summary;
+    }
+
+    const wordCount = this.countWords(summary);
+    
+    console.log(`📊 Resumen recibido: ${wordCount} palabras (límite: ${maxWords})`);
+
+    // Si está dentro del límite, devolver tal cual
+    if (wordCount <= maxWords) {
+      console.log('✅ Resumen dentro del límite');
+      return summary;
+    }
+
+    // Si excede el límite, truncar
+    console.warn(`⚠️ Resumen excede el límite (${wordCount} palabras). Truncando a ${maxWords} palabras...`);
+    
+    const words = summary.trim().split(/\s+/);
+    const truncatedWords = words.slice(0, maxWords);
+    let truncatedSummary = truncatedWords.join(' ');
+    
+    // Intentar terminar en un punto si es posible
+    const lastPeriodIndex = truncatedSummary.lastIndexOf('.');
+    if (lastPeriodIndex > truncatedSummary.length * 0.8) {
+      // Si hay un punto en el último 20% del texto, cortar ahí
+      truncatedSummary = truncatedSummary.substring(0, lastPeriodIndex + 1);
+    } else {
+      // Si no, agregar puntos suspensivos
+      truncatedSummary = truncatedSummary.trim() + '...';
+    }
+
+    console.log(`✂️ Resumen truncado a ${this.countWords(truncatedSummary)} palabras`);
+    
+    return truncatedSummary;
   }
 }
 

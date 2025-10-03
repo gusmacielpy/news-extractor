@@ -285,9 +285,23 @@ document.addEventListener('DOMContentLoaded', async function() {
    * Muestra los resultados del análisis de IA
    */
   function displayAIResults(analysis) {
-    // Mostrar resumen
+    // Mostrar resumen con contador de palabras
     summaryText.textContent = analysis.summary;
     useSummaryCheckbox.checked = false;
+    
+    // Calcular y mostrar el conteo de palabras
+    const wordCount = countWords(analysis.summary);
+    const wordCountElement = document.getElementById('summaryWordCount');
+    if (wordCountElement) {
+      wordCountElement.textContent = `${wordCount} palabras`;
+      
+      // Cambiar color según límite
+      if (wordCount <= 250) {
+        wordCountElement.style.color = '#28a745'; // Verde
+      } else {
+        wordCountElement.style.color = '#dc3545'; // Rojo
+      }
+    }
     
     // Mostrar títulos alternativos
     titleOptions.innerHTML = '';
@@ -303,6 +317,19 @@ document.addEventListener('DOMContentLoaded', async function() {
     });
     
     aiResults.classList.remove('hidden');
+  }
+
+  /**
+   * Cuenta las palabras en un texto
+   */
+  function countWords(text) {
+    if (!text || typeof text !== 'string') {
+      return 0;
+    }
+    
+    const cleanText = text.trim().replace(/\s+/g, ' ');
+    const words = cleanText.split(' ').filter(word => word.length > 0);
+    return words.length;
   }
 
   /**
