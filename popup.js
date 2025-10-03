@@ -488,11 +488,14 @@ document.addEventListener('DOMContentLoaded', async function() {
       
       // Configurar el texto
       const padding = 30;
+      const qrSize = 80;
+      const qrPadding = 20;
+      const qrTotalSpace = qrSize + (qrPadding * 2); // Espacio reservado para QR
       const paddingBottom = summaryToUse ? 180 : 120;
-      const maxWidth = canvas.width - (padding * 2);
+      const maxWidth = canvas.width - (padding * 2) - qrTotalSpace; // Restar espacio del QR
       
-      // Título
-      let fontSize = Math.max(18, Math.min(42, canvas.width / 17));
+      // Título - Aumentar rango de tamaño para que sea más proporcional
+      let fontSize = Math.max(24, Math.min(72, canvas.width / 12));
       ctx.font = `bold ${fontSize}px Georgia, 'Times New Roman', Times, serif`;
       
       const titleLines = wrapText(ctx, titleToUse, maxWidth);
@@ -506,9 +509,10 @@ document.addEventListener('DOMContentLoaded', async function() {
       let currentY = canvas.height - paddingBottom;
       
       // Dibujar título
+      ctx.textBaseline = 'top';
       titleLines.forEach((line) => {
         ctx.strokeStyle = 'rgba(0, 0, 0, 0.8)';
-        ctx.lineWidth = 4;
+        ctx.lineWidth = Math.max(4, fontSize / 12); // Contorno proporcional
         ctx.strokeText(line, padding, currentY);
         
         ctx.fillStyle = '#FFFFFF';
@@ -546,8 +550,7 @@ document.addEventListener('DOMContentLoaded', async function() {
       
       // Generar y dibujar el código QR
       if (currentNewsData.url) {
-        const qrSize = 80;
-        const qrPadding = 20;
+        // qrSize y qrPadding ya definidos arriba
         
         const qrImg = new Image();
         qrImg.crossOrigin = 'anonymous';
