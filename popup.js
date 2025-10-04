@@ -470,163 +470,15 @@ document.addEventListener('DOMContentLoaded', async function() {
       const canvas = newsCardCanvas;
       const ctx = canvas.getContext('2d');
       
-      canvas.width = img.width;
-      canvas.height = img.height;
-      
-      // Dibujar la imagen
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      
-      // ==== SISTEMA DE LAYOUT ADAPTATIVO ====
-      // Dimensiones base
-      const W = canvas.width;
-      const H = canvas.height;
-      
-      console.log('📐 Dimensiones de imagen:', W, 'x', H);
-      
-      // Padding y márgenes (2.5% del ancho, mínimo 15px)
-      const padding = Math.max(15, Math.round(W * 0.025));
-      
-      // Tamaño del QR (10% del ancho, mínimo 70px, máximo 140px)
-      const qrSize = Math.round(Math.min(140, Math.max(70, W * 0.10)));
-      const qrMargin = padding;
-      
-      // QR se posiciona en esquina inferior derecha
-      const qrX = W - qrSize - qrMargin;
-      const qrY = H - qrSize - qrMargin;
-      
-      // Área de texto: ocupa todo el ancho MENOS el área del QR
-      const textMarginRight = qrSize + (qrMargin * 2); // Espacio reservado para QR
-      const textMaxWidth = W - (padding * 2) - textMarginRight;
-      
-      // Tamaño de fuente: 3.5% del ancho (mínimo 18px, máximo 65px)
-      const baseFontSize = Math.round(W * 0.035);
-      const fontSize = Math.min(65, Math.max(18, baseFontSize));
-      const lineHeight = fontSize * 1.3;
-      
-      // Calcular altura necesaria para el texto ANTES de dibujar
-      ctx.font = `bold ${fontSize}px Georgia, 'Times New Roman', Times, serif`;
-      const titleLines = wrapText(ctx, titleToUse, textMaxWidth);
-      
-      // Limitar a máximo 3 líneas para títulos
-      const maxLines = summaryToUse ? 2 : 3;
-      const finalTitleLines = titleLines.slice(0, maxLines);
-      if (titleLines.length > maxLines) {
-        finalTitleLines[maxLines - 1] = finalTitleLines[maxLines - 1].substring(0, finalTitleLines[maxLines - 1].length - 3) + '...';
-      }
-      
-      // Calcular altura total del texto
-      let totalTextHeight = finalTitleLines.length * lineHeight + (padding * 2);
-      
+      // Determinar el layout según si hay resumen
       if (summaryToUse) {
-        const summaryFontSize = Math.round(fontSize * 0.5);
-        const summaryLineHeight = summaryFontSize * 1.3;
-        totalTextHeight += (2 * summaryLineHeight) + (padding * 0.8); // 2 líneas de resumen
-      }
-      
-      // El degradado debe cubrir al menos el área del texto + margen
-      const gradientHeight = Math.max(totalTextHeight, Math.round(H * 0.35));
-      
-      console.log('📊 Valores calculados:');
-      console.log('  - Padding:', padding, 'px');
-      console.log('  - QR Size:', qrSize, 'px');
-      console.log('  - Text Width:', textMaxWidth, 'px');
-      console.log('  - Font Size:', fontSize, 'px');
-      console.log('  - Gradient Height:', gradientHeight, 'px');
-      console.log('  - Text Height:', totalTextHeight, 'px');
-      
-      // Dibujar degradado DESPUÉS de calcular altura necesaria
-      const gradient = ctx.createLinearGradient(0, H - gradientHeight, 0, H);
-      gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
-      gradient.addColorStop(0.3, 'rgba(0, 0, 0, 0.5)');
-      gradient.addColorStop(1, 'rgba(0, 0, 0, 0.95)');
-      
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, H - gradientHeight, W, gradientHeight);
-      
-      // Posición de inicio del texto (desde el fondo hacia arriba)
-      const textStartY = H - totalTextHeight + padding;
-      
-      // Configurar fuente y dibujar título
-      ctx.textBaseline = 'top';
-      
-      // Dibujar título
-      let currentY = textStartY;
-      const strokeWidth = Math.max(3, Math.round(fontSize / 15));
-      
-      finalTitleLines.forEach((line, index) => {
-        // Contorno negro
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)';
-        ctx.lineWidth = strokeWidth;
-        ctx.strokeText(line, padding, currentY);
-        
-        // Texto blanco
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillText(line, padding, currentY);
-        
-        console.log(`  Línea ${index + 1}: "${line}" at Y=${currentY}`);
-        currentY += lineHeight;
-      });
-      
-      // Dibujar resumen si está seleccionado
-      if (summaryToUse) {
-        currentY += Math.round(padding * 0.8);
-        
-        const summaryFontSize = Math.round(fontSize * 0.5);
-        const summaryLineHeight = summaryFontSize * 1.3;
-        ctx.font = `${summaryFontSize}px Georgia, 'Times New Roman', Times, serif`;
-        
-        const summaryLines = wrapText(ctx, summaryToUse, textMaxWidth);
-        const maxSummaryLines = 2;
-        
-        for (let i = 0; i < Math.min(summaryLines.length, maxSummaryLines); i++) {
-          let line = summaryLines[i];
-          if (i === maxSummaryLines - 1 && summaryLines.length > maxSummaryLines) {
-            line = line.substring(0, line.length - 3) + '...';
-          }
-          
-          ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)';
-          ctx.lineWidth = Math.round(summaryFontSize / 15);
-          ctx.strokeText(line, padding, currentY);
-          
-          ctx.fillStyle = '#E8E8E8';
-          ctx.fillText(line, padding, currentY);
-          
-          currentY += summaryLineHeight;
-        }
-      }
-      
-      // Dibujar código QR
-      if (currentNewsData.url) {
-        const qrImg = new Image();
-        qrImg.crossOrigin = 'anonymous';
-        
-        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${qrSize}x${qrSize}&data=${encodeURIComponent(currentNewsData.url)}&bgcolor=ffffff&color=000000&qzone=1&format=png`;
-        
-        await new Promise((resolve) => {
-          qrImg.onload = () => {
-            // Fondo blanco para el QR
-            const qrBgPadding = Math.round(qrSize * 0.06);
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
-            ctx.fillRect(
-              qrX - qrBgPadding,
-              qrY - qrBgPadding,
-              qrSize + (qrBgPadding * 2),
-              qrSize + (qrBgPadding * 2)
-            );
-            
-            // Dibujar QR
-            ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
-            console.log('✅ QR dibujado en posición:', qrX, qrY, 'tamaño:', qrSize);
-            resolve();
-          };
-          
-          qrImg.onerror = () => {
-            console.warn('⚠️ Error al cargar QR');
-            resolve();
-          };
-          
-          qrImg.src = qrUrl;
-        });
+        // LAYOUT DE DOS COLUMNAS: Imagen a la izquierda, columna negra a la derecha
+        await generateTwoColumnLayout(canvas, ctx, img, titleToUse, summaryToUse);
+      } else {
+        // LAYOUT ORIGINAL: Imagen con texto superpuesto
+        canvas.width = img.width;
+        canvas.height = img.height;
+        await generateOverlayLayout(canvas, ctx, img, titleToUse, null);
       }
       
       console.log('✅ News card generada exitosamente');
@@ -642,6 +494,296 @@ document.addEventListener('DOMContentLoaded', async function() {
     } catch (error) {
       console.error('❌ Error al generar la news card:', error);
       alert('Error al generar la news card. Verifica que la imagen se pueda cargar correctamente.');
+    }
+  }
+
+  /**
+   * Normaliza las dimensiones de la imagen a un tamaño óptimo
+   * Mantiene las proporciones, pero limita el ancho máximo
+   */
+  function normalizeImageDimensions(img) {
+    const MAX_WIDTH = 1200;
+    const originalWidth = img.width;
+    const originalHeight = img.height;
+    
+    // Si la imagen es menor al máximo, usar dimensiones originales
+    if (originalWidth <= MAX_WIDTH) {
+      return { width: originalWidth, height: originalHeight };
+    }
+    
+    // Calcular nuevas dimensiones manteniendo proporción
+    const scale = MAX_WIDTH / originalWidth;
+    const newWidth = MAX_WIDTH;
+    const newHeight = Math.round(originalHeight * scale);
+    
+    console.log(`📏 Normalizando imagen: ${originalWidth}x${originalHeight} → ${newWidth}x${newHeight}`);
+    
+    return { width: newWidth, height: newHeight };
+  }
+
+  /**
+   * Genera el layout con columna incrustada (imagen + columna negra transparente)
+   */
+  async function generateTwoColumnLayout(canvas, ctx, img, title, summary) {
+    // Normalizar dimensiones para tamaño óptimo
+    const dimensions = normalizeImageDimensions(img);
+    const imgWidth = dimensions.width;
+    const imgHeight = dimensions.height;
+    
+    // El canvas mantiene las dimensiones originales de la imagen
+    canvas.width = imgWidth;
+    canvas.height = imgHeight;
+    
+    console.log('📐 Layout con columna incrustada:', canvas.width, 'x', canvas.height);
+    
+    // La columna ocupará el 30% del ancho de la imagen en el lado derecho
+    const rightColumnWidth = Math.round(imgWidth * 0.30);
+    const columnX = imgWidth - rightColumnWidth;
+    
+    console.log('  - Imagen completa:', imgWidth, 'x', imgHeight);
+    console.log('  - Columna incrustada:', rightColumnWidth, 'px desde X=' + columnX);
+    
+    // Dibujar la imagen completa
+    ctx.drawImage(img, 0, 0, imgWidth, imgHeight);
+    
+    // Dibujar columna con degradado horizontal (empieza antes para cubrir el texto)
+    const gradientStart = columnX - Math.round(rightColumnWidth * 0.15);
+    const gradient = ctx.createLinearGradient(gradientStart, 0, imgWidth, 0);
+    gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    gradient.addColorStop(0.2, 'rgba(0, 0, 0, 0.3)');
+    gradient.addColorStop(0.5, 'rgba(0, 0, 0, 0.6)');
+    gradient.addColorStop(1, 'rgba(0, 0, 0, 0.75)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(gradientStart, 0, rightColumnWidth + Math.round(rightColumnWidth * 0.15), imgHeight);
+    
+    // ==== CONTENIDO DE LA COLUMNA DERECHA ====
+    const columnPadding = Math.max(20, Math.round(rightColumnWidth * 0.06));
+    const contentWidth = rightColumnWidth - (columnPadding * 2);
+    
+    // Tamaños de fuente proporcionales
+    const titleFontSize = Math.max(18, Math.min(32, Math.round(rightColumnWidth * 0.08)));
+    const summaryFontSize = Math.max(12, Math.min(18, Math.round(rightColumnWidth * 0.05)));
+    const titleLineHeight = titleFontSize * 1.25;
+    const summaryLineHeight = summaryFontSize * 1.4;
+    
+    console.log('📝 Tamaños de fuente:');
+    console.log('  - Título:', titleFontSize, 'px');
+    console.log('  - Resumen:', summaryFontSize, 'px');
+    
+    let currentY = columnPadding;
+    
+    // 1. TITULAR (arriba)
+    ctx.font = `bold ${titleFontSize}px Georgia, 'Times New Roman', serif`;
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = '#FFFFFF';
+    
+    const titleLines = wrapText(ctx, title, contentWidth);
+    const maxTitleLines = 4;
+    const displayTitleLines = titleLines.slice(0, maxTitleLines);
+    
+    if (titleLines.length > maxTitleLines) {
+      const lastLine = displayTitleLines[maxTitleLines - 1];
+      displayTitleLines[maxTitleLines - 1] = lastLine.substring(0, lastLine.length - 3) + '...';
+    }
+    
+    displayTitleLines.forEach((line) => {
+      ctx.fillText(line, columnX + columnPadding, currentY);
+      currentY += titleLineHeight;
+    });
+    
+    currentY += columnPadding * 0.8; // Espacio entre título y resumen
+    
+    // 2. RESUMEN (en medio)
+    ctx.font = `${summaryFontSize}px Georgia, 'Times New Roman', serif`;
+    ctx.fillStyle = '#CCCCCC';
+    
+    const summaryLines = wrapText(ctx, summary, contentWidth);
+    
+    // Calcular espacio disponible para el resumen
+    const qrSize = Math.min(100, Math.max(70, Math.round(rightColumnWidth * 0.30)));
+    const qrBottomMargin = columnPadding;
+    const spaceForQR = qrSize + qrBottomMargin + columnPadding;
+    const availableHeightForSummary = imgHeight - currentY - spaceForQR;
+    
+    const maxSummaryLines = Math.floor(availableHeightForSummary / summaryLineHeight);
+    const displaySummaryLines = summaryLines.slice(0, maxSummaryLines);
+    
+    if (summaryLines.length > maxSummaryLines) {
+      const lastLine = displaySummaryLines[maxSummaryLines - 1];
+      displaySummaryLines[maxSummaryLines - 1] = lastLine.substring(0, lastLine.length - 3) + '...';
+    }
+    
+    displaySummaryLines.forEach((line) => {
+      ctx.fillText(line, columnX + columnPadding, currentY);
+      currentY += summaryLineHeight;
+    });
+    
+    // 3. CÓDIGO QR (abajo)
+    if (currentNewsData.url) {
+      const qrX = columnX + Math.round((rightColumnWidth - qrSize) / 2); // Centrado
+      const qrY = imgHeight - qrSize - qrBottomMargin;
+      
+      const qrImg = new Image();
+      qrImg.crossOrigin = 'anonymous';
+      
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${qrSize}x${qrSize}&data=${encodeURIComponent(currentNewsData.url)}&bgcolor=ffffff&color=000000&qzone=1&format=png`;
+      
+      await new Promise((resolve) => {
+        qrImg.onload = () => {
+          // Fondo blanco para el QR
+          const qrBgPadding = Math.round(qrSize * 0.08);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(
+            qrX - qrBgPadding,
+            qrY - qrBgPadding,
+            qrSize + (qrBgPadding * 2),
+            qrSize + (qrBgPadding * 2)
+          );
+          
+          // Dibujar QR
+          ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+          console.log('✅ QR dibujado en columna derecha');
+          resolve();
+        };
+        
+        qrImg.onerror = () => {
+          console.warn('⚠️ Error al cargar QR');
+          resolve();
+        };
+        
+        qrImg.src = qrUrl;
+      });
+    }
+  }
+
+  /**
+   * Genera el layout original (texto sobre la imagen)
+   */
+  async function generateOverlayLayout(canvas, ctx, img, title, summary) {
+    // Normalizar dimensiones para tamaño óptimo
+    const dimensions = normalizeImageDimensions(img);
+    const W = dimensions.width;
+    const H = dimensions.height;
+    
+    // Configurar canvas con dimensiones normalizadas
+    canvas.width = W;
+    canvas.height = H;
+    
+    // Dibujar la imagen escalada a las dimensiones normalizadas
+    ctx.drawImage(img, 0, 0, W, H);
+    
+    console.log('📐 Dimensiones de imagen:', W, 'x', H);
+    
+    // Padding y márgenes (2.5% del ancho, mínimo 15px)
+    const padding = Math.max(15, Math.round(W * 0.025));
+    
+    // Tamaño del QR (10% del ancho, mínimo 70px, máximo 140px)
+    const qrSize = Math.round(Math.min(140, Math.max(70, W * 0.10)));
+    const qrMargin = padding;
+    
+    // QR se posiciona en esquina inferior derecha
+    const qrX = W - qrSize - qrMargin;
+    const qrY = H - qrSize - qrMargin;
+    
+    // Área de texto: ocupa todo el ancho MENOS el área del QR
+    const textMarginRight = qrSize + (qrMargin * 2); // Espacio reservado para QR
+    const textMaxWidth = W - (padding * 2) - textMarginRight;
+    
+    // Tamaño de fuente: 3.5% del ancho (mínimo 18px, máximo 65px)
+    const baseFontSize = Math.round(W * 0.035);
+    const fontSize = Math.min(65, Math.max(18, baseFontSize));
+    const lineHeight = fontSize * 1.3;
+    
+    // Calcular altura necesaria para el texto ANTES de dibujar
+    ctx.font = `bold ${fontSize}px Georgia, 'Times New Roman', Times, serif`;
+    const titleLines = wrapText(ctx, title, textMaxWidth);
+    
+    // Limitar a máximo 3 líneas para títulos
+    const maxLines = 3;
+    const finalTitleLines = titleLines.slice(0, maxLines);
+    if (titleLines.length > maxLines) {
+      finalTitleLines[maxLines - 1] = finalTitleLines[maxLines - 1].substring(0, finalTitleLines[maxLines - 1].length - 3) + '...';
+    }
+    
+    // Calcular altura total del texto
+    let totalTextHeight = finalTitleLines.length * lineHeight + (padding * 2);
+    
+    // El degradado debe cubrir al menos el área del texto + margen
+    const gradientHeight = Math.max(totalTextHeight, Math.round(H * 0.35));
+    
+    console.log('📊 Valores calculados:');
+    console.log('  - Padding:', padding, 'px');
+    console.log('  - QR Size:', qrSize, 'px');
+    console.log('  - Text Width:', textMaxWidth, 'px');
+    console.log('  - Font Size:', fontSize, 'px');
+    console.log('  - Gradient Height:', gradientHeight, 'px');
+    console.log('  - Text Height:', totalTextHeight, 'px');
+    
+    // Dibujar degradado DESPUÉS de calcular altura necesaria
+    const gradient = ctx.createLinearGradient(0, H - gradientHeight, 0, H);
+    gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    gradient.addColorStop(0.3, 'rgba(0, 0, 0, 0.5)');
+    gradient.addColorStop(1, 'rgba(0, 0, 0, 0.95)');
+    
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, H - gradientHeight, W, gradientHeight);
+    
+    // Posición de inicio del texto (desde el fondo hacia arriba)
+    const textStartY = H - totalTextHeight + padding;
+    
+    // Configurar fuente y dibujar título
+    ctx.textBaseline = 'top';
+    
+    // Dibujar título
+    let currentY = textStartY;
+    const strokeWidth = Math.max(3, Math.round(fontSize / 15));
+    
+    finalTitleLines.forEach((line, index) => {
+      // Contorno negro
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)';
+      ctx.lineWidth = strokeWidth;
+      ctx.strokeText(line, padding, currentY);
+      
+      // Texto blanco
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(line, padding, currentY);
+      
+      console.log(`  Línea ${index + 1}: "${line}" at Y=${currentY}`);
+      currentY += lineHeight;
+    });
+    
+    // Dibujar código QR
+    if (currentNewsData.url) {
+      const qrImg = new Image();
+      qrImg.crossOrigin = 'anonymous';
+      
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${qrSize}x${qrSize}&data=${encodeURIComponent(currentNewsData.url)}&bgcolor=ffffff&color=000000&qzone=1&format=png`;
+      
+      await new Promise((resolve) => {
+        qrImg.onload = () => {
+          // Fondo blanco para el QR
+          const qrBgPadding = Math.round(qrSize * 0.06);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+          ctx.fillRect(
+            qrX - qrBgPadding,
+            qrY - qrBgPadding,
+            qrSize + (qrBgPadding * 2),
+            qrSize + (qrBgPadding * 2)
+          );
+          
+          // Dibujar QR
+          ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+          console.log('✅ QR dibujado en posición:', qrX, qrY, 'tamaño:', qrSize);
+          resolve();
+        };
+        
+        qrImg.onerror = () => {
+          console.warn('⚠️ Error al cargar QR');
+          resolve();
+        };
+        
+        qrImg.src = qrUrl;
+      });
     }
   }
 
