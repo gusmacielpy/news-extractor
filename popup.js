@@ -476,16 +476,6 @@ document.addEventListener('DOMContentLoaded', async function() {
       // Dibujar la imagen
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       
-      // Crear el degradado oscuro
-      const gradientHeight = Math.min(canvas.height * 0.5, 300);
-      const gradient = ctx.createLinearGradient(0, canvas.height - gradientHeight, 0, canvas.height);
-      gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
-      gradient.addColorStop(0.3, 'rgba(0, 0, 0, 0.4)');
-      gradient.addColorStop(1, 'rgba(0, 0, 0, 0.9)');
-      
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, canvas.height - gradientHeight, canvas.width, gradientHeight);
-      
       // ==== SISTEMA DE LAYOUT ADAPTATIVO ====
       // Dimensiones base
       const W = canvas.width;
@@ -493,11 +483,11 @@ document.addEventListener('DOMContentLoaded', async function() {
       
       console.log('📐 Dimensiones de imagen:', W, 'x', H);
       
-      // Padding y márgenes (2.5% del ancho)
-      const padding = Math.round(W * 0.025);
+      // Padding y márgenes (2.5% del ancho, mínimo 15px)
+      const padding = Math.max(15, Math.round(W * 0.025));
       
-      // Tamaño del QR (12% del ancho, mínimo 80px, máximo 150px)
-      const qrSize = Math.round(Math.min(150, Math.max(80, W * 0.12)));
+      // Tamaño del QR (10% del ancho, mínimo 70px, máximo 140px)
+      const qrSize = Math.round(Math.min(140, Math.max(70, W * 0.10)));
       const qrMargin = padding;
       
       // QR se posiciona en esquina inferior derecha
@@ -508,46 +498,62 @@ document.addEventListener('DOMContentLoaded', async function() {
       const textMarginRight = qrSize + (qrMargin * 2); // Espacio reservado para QR
       const textMaxWidth = W - (padding * 2) - textMarginRight;
       
-      // Altura del área de texto (25% de la altura)
-      const textAreaHeight = Math.round(H * 0.25);
-      const textStartY = H - textAreaHeight + padding;
-      
-      // Tamaño de fuente: entre 3% y 6% del ancho
-      const baseFontSize = Math.round(W * 0.04);
-      const fontSize = Math.min(80, Math.max(20, baseFontSize));
+      // Tamaño de fuente: 3.5% del ancho (mínimo 18px, máximo 65px)
+      const baseFontSize = Math.round(W * 0.035);
+      const fontSize = Math.min(65, Math.max(18, baseFontSize));
       const lineHeight = fontSize * 1.3;
+      
+      // Calcular altura necesaria para el texto ANTES de dibujar
+      ctx.font = `bold ${fontSize}px Georgia, 'Times New Roman', Times, serif`;
+      const titleLines = wrapText(ctx, titleToUse, textMaxWidth);
+      
+      // Limitar a máximo 3 líneas para títulos
+      const maxLines = summaryToUse ? 2 : 3;
+      const finalTitleLines = titleLines.slice(0, maxLines);
+      if (titleLines.length > maxLines) {
+        finalTitleLines[maxLines - 1] = finalTitleLines[maxLines - 1].substring(0, finalTitleLines[maxLines - 1].length - 3) + '...';
+      }
+      
+      // Calcular altura total del texto
+      let totalTextHeight = finalTitleLines.length * lineHeight + (padding * 2);
+      
+      if (summaryToUse) {
+        const summaryFontSize = Math.round(fontSize * 0.5);
+        const summaryLineHeight = summaryFontSize * 1.3;
+        totalTextHeight += (2 * summaryLineHeight) + (padding * 0.8); // 2 líneas de resumen
+      }
+      
+      // El degradado debe cubrir al menos el área del texto + margen
+      const gradientHeight = Math.max(totalTextHeight, Math.round(H * 0.35));
       
       console.log('📊 Valores calculados:');
       console.log('  - Padding:', padding, 'px');
       console.log('  - QR Size:', qrSize, 'px');
       console.log('  - Text Width:', textMaxWidth, 'px');
       console.log('  - Font Size:', fontSize, 'px');
+      console.log('  - Gradient Height:', gradientHeight, 'px');
+      console.log('  - Text Height:', totalTextHeight, 'px');
+      
+      // Dibujar degradado DESPUÉS de calcular altura necesaria
+      const gradient = ctx.createLinearGradient(0, H - gradientHeight, 0, H);
+      gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      gradient.addColorStop(0.3, 'rgba(0, 0, 0, 0.5)');
+      gradient.addColorStop(1, 'rgba(0, 0, 0, 0.95)');
+      
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, H - gradientHeight, W, gradientHeight);
+      
+      // Posición de inicio del texto (desde el fondo hacia arriba)
+      const textStartY = H - totalTextHeight + padding;
       
       // Configurar fuente y dibujar título
-      ctx.font = `bold ${fontSize}px Georgia, 'Times New Roman', Times, serif`;
       ctx.textBaseline = 'top';
-      
-      // Dividir título en líneas
-      const titleLines = wrapText(ctx, titleToUse, textMaxWidth);
-      
-      // Calcular líneas que caben
-      const maxLines = summaryToUse ? 3 : 4;
-      const linesToShow = Math.min(titleLines.length, maxLines);
-      
-      // Truncar si es necesario
-      if (titleLines.length > maxLines) {
-        titleLines.length = maxLines;
-        const lastLine = titleLines[maxLines - 1];
-        titleLines[maxLines - 1] = lastLine.substring(0, lastLine.length - 3) + '...';
-      }
-      
-      console.log('📝 Líneas de título:', linesToShow);
       
       // Dibujar título
       let currentY = textStartY;
-      const strokeWidth = Math.round(fontSize / 12);
+      const strokeWidth = Math.max(3, Math.round(fontSize / 15));
       
-      titleLines.forEach((line, index) => {
+      finalTitleLines.forEach((line, index) => {
         // Contorno negro
         ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)';
         ctx.lineWidth = strokeWidth;
@@ -557,7 +563,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         ctx.fillStyle = '#FFFFFF';
         ctx.fillText(line, padding, currentY);
         
-        console.log(`  Línea ${index + 1}: "${line}"`);
+        console.log(`  Línea ${index + 1}: "${line}" at Y=${currentY}`);
         currentY += lineHeight;
       });
       
