@@ -166,7 +166,7 @@ class GeminiService {
     return `Eres un asistente especializado en análisis y reescritura de noticias periodísticas.
 
 Analiza la siguiente noticia y genera:
-1. Un resumen ESTRICTAMENTE LIMITADO a 250 palabras (contadas) que capture los puntos más importantes
+1. Un resumen ESTRICTAMENTE LIMITADO a 120 palabras (contadas) que capture los puntos más importantes
 2. Exactamente 5 títulos alternativos creativos y atractivos para la misma noticia
 
 **TÍTULO ORIGINAL:**
@@ -178,7 +178,7 @@ ${newsData.articleText}
 **IMPORTANTE:** Debes responder ÚNICAMENTE con un objeto JSON válido con la siguiente estructura exacta, sin ningún texto adicional antes o después:
 
 {
-  "summary": "Tu resumen aquí (MÁXIMO 250 PALABRAS - CUENTA LAS PALABRAS ANTES DE RESPONDER)",
+  "summary": "Tu resumen aquí (MÁXIMO 120 PALABRAS - CUENTA LAS PALABRAS ANTES DE RESPONDER)",
   "alternativeTitles": [
     "Título alternativo 1",
     "Título alternativo 2",
@@ -189,10 +189,10 @@ ${newsData.articleText}
 }
 
 ⚠️ REGLAS ESTRICTAS PARA EL RESUMEN:
-- LÍMITE ABSOLUTO: 250 palabras (ni una más)
+- LÍMITE ABSOLUTO: 120 palabras (ni una más)
 - Cuenta cada palabra antes de enviar la respuesta
-- Si tu resumen supera 250 palabras, REDUCE el contenido
-- Es mejor un resumen de 200 palabras completo que uno de 300 incompleto
+- Si tu resumen supera 120 palabras, REDUCE el contenido
+- Es mejor un resumen de 100 palabras completo que uno de 180 incompleto
 - Prioriza la información más importante y relevante
 - Lenguaje claro, directo y conciso
 - Mantén la objetividad periodística
@@ -205,7 +205,7 @@ Criterios para los títulos alternativos:
 - Sean concisos (idealmente menos de 80 caracteres)
 - No uses clickbait engañoso
 
-RECUERDA: El resumen NO DEBE exceder las 250 palabras bajo ninguna circunstancia.`;
+RECUERDA: El resumen NO DEBE exceder las 120 palabras bajo ninguna circunstancia.`;
   }
 
   /**
