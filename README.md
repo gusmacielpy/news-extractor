@@ -11,7 +11,8 @@ Una extensión de Chrome que extrae automáticamente el titular y la imagen dest
 - ⚡ **Rápido y Ligero**: Mínimo impacto en el rendimiento del navegador
 - 🎨 **Generador de News Cards** _(NUEVO)_: Crea imágenes profesionales con titular integrado para redes sociales
 - 🤖 **Análisis con IA** _(NUEVO)_: Integración con Google Gemini para generar resúmenes y títulos alternativos
-- 📱 **Columna Incrustada con Resumen** _(NUEVO)_: Layout especial con columna transparente cuando se incluye el resumen (sin aumentar dimensiones)
+- � **Posicionamiento Flexible** _(NUEVO)_: Elige dónde colocar los datos (columna izquierda, base o columna derecha)
+- �📱 **Columnas Incrustadas con Resumen** _(NUEVO)_: Layout especial con columnas transparentes cuando se incluye el resumen (sin aumentar dimensiones)
 
 ## 🚀 Instalación
 
@@ -71,29 +72,42 @@ Puedes usar cualquier herramienta de diseño gráfico o generadores online de ic
 
 4. **Genera una News Card** _(NUEVO)_ 🎨
    - Haz clic en el botón "🎨 Generar News Card"
-   - La extensión creará una imagen profesional con dos formatos posibles:
+   - La extensión creará una imagen profesional con **tres opciones de posicionamiento**:
      
-     **Formato Estándar (sin resumen):**
+     **📍 Posición: Base de la imagen (por defecto sin resumen)**
      - La imagen de la noticia como fondo
      - El titular integrado en la parte inferior con degradado oscuro
      - Código QR en la esquina inferior derecha con la URL de la noticia
-     - Tipografía profesional estilo periodístico (Georgia)
      - **Mantiene las dimensiones originales de la imagen**
      
-     **Formato Extendido (con resumen):**
+     **📍 Posición: Columna Derecha (por defecto con resumen)**
      - La imagen de la noticia como fondo completo
      - **Columna negra semi-transparente incrustada en el lado derecho** con:
        - El titular en la parte superior
-       - El resumen generado por IA en el medio
+       - El resumen (si está incluido) en el medio
        - El código QR centrado en la parte inferior
-     - Diseño noticioso y profesional
-     - **Mantiene las dimensiones originales de la imagen** (no aumenta el ancho)
+     - **Mantiene las dimensiones originales de la imagen**
      
-   - Para usar el formato extendido:
+     **📍 Posición: Columna Izquierda**
+     - La imagen de la noticia como fondo completo
+     - **Columna negra semi-transparente incrustada en el lado izquierdo** con:
+       - El titular en la parte superior
+       - El resumen (si está incluido) en el medio
+       - El código QR centrado en la parte inferior
+     - **Mantiene las dimensiones originales de la imagen**
+     
+   - **Cambiar posición de los datos:**
+     - Después de generar la card, verás tres botones con iconos debajo de la imagen
+     - Haz clic en el botón de posición que prefieras (izquierda, base o derecha)
+     - La card se regenerará automáticamente con la nueva posición
+     - Tu preferencia se guardará para las próximas cards
+     
+   - **Para usar el resumen generado por IA:**
      1. Haz clic en "🤖 Analizar con IA" (requiere API key de Gemini)
      2. Selecciona "Incluir resumen en la news card" ✅
      3. Opcionalmente elige un título alternativo generado por IA
-     4. Haz clic en "🎨 Generar News Card"
+     4. Elige la posición que prefieras según el contenido de tu imagen
+     5. Haz clic en "🎨 Generar News Card"
    
    - Descarga la imagen en formato PNG
    - ¡Lista para compartir en redes sociales!

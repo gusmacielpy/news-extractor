@@ -123,6 +123,36 @@
   <div id="newsCardView" class="news-card-view hidden">
     <div class="news-card-container">
       <canvas id="newsCardCanvas" class="news-card-canvas"></canvas>
+      
+      <!-- Opciones de posicionamiento -->
+      <div class="positioning-options">
+        <label class="positioning-label">Posición de los datos:</label>
+        <div class="positioning-buttons">
+          <button id="positionLeft" class="position-btn" data-position="left" title="Columna izquierda">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <rect x="2" y="2" width="6" height="16" rx="1"/>
+              <rect x="10" y="4" width="8" height="3" rx="0.5" opacity="0.3"/>
+              <rect x="10" y="9" width="8" height="3" rx="0.5" opacity="0.3"/>
+              <rect x="10" y="14" width="8" height="3" rx="0.5" opacity="0.3"/>
+            </svg>
+          </button>
+          <button id="positionBottom" class="position-btn" data-position="bottom" title="Base de la imagen">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <rect x="2" y="2" width="16" height="10" rx="1" opacity="0.3"/>
+              <rect x="2" y="14" width="16" height="4" rx="1"/>
+            </svg>
+          </button>
+          <button id="positionRight" class="position-btn" data-position="right" title="Columna derecha">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <rect x="2" y="4" width="8" height="3" rx="0.5" opacity="0.3"/>
+              <rect x="2" y="9" width="8" height="3" rx="0.5" opacity="0.3"/>
+              <rect x="2" y="14" width="8" height="3" rx="0.5" opacity="0.3"/>
+              <rect x="12" y="2" width="6" height="16" rx="1"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      
       <div class="news-card-actions">
         <button id="downloadCard" class="btn">💾 Descargar</button>
         <button id="backToNews" class="btn btn-secondary">← Volver</button>

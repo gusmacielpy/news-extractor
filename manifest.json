@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "News Extractor",
-  "version": "2.0.0",
-  "description": "Extrae información de noticias y genera resúmenes con IA. Crea news cards profesionales con títulos alternativos generados por Gemini AI.",
+  "version": "2.1.0",
+  "description": "Extrae información de noticias y genera resúmenes con IA. Crea news cards profesionales con posicionamiento flexible de datos y títulos alternativos generados por Gemini AI.",
   "permissions": [
     "activeTab",
     "scripting",

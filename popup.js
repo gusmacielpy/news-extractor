@@ -41,11 +41,16 @@ document.addEventListener('DOMContentLoaded', async function() {
   const newsCardCanvas = document.getElementById('newsCardCanvas');
   const downloadCardButton = document.getElementById('downloadCard');
   const backToNewsButton = document.getElementById('backToNews');
+  const positionLeftBtn = document.getElementById('positionLeft');
+  const positionBottomBtn = document.getElementById('positionBottom');
+  const positionRightBtn = document.getElementById('positionRight');
   
   // Variables globales
   let currentNewsData = null;
   let aiAnalysisData = null;
   let selectedTitleIndex = -1; // -1 significa usar el título original
+  let dataPosition = 'auto'; // 'left', 'bottom', 'right', or 'auto'
+  let currentImageBlobUrl = null; // Almacena el blob URL de la imagen actual
   
   // Inicializar el servicio de Gemini
   await geminiService.initialize();
@@ -85,6 +90,12 @@ document.addEventListener('DOMContentLoaded', async function() {
     loadingDiv.classList.add('hidden');
     contentDiv.classList.remove('hidden');
     errorDiv.classList.add('hidden');
+    
+    // Limpiar el blob URL anterior si existe
+    if (currentImageBlobUrl) {
+      URL.revokeObjectURL(currentImageBlobUrl);
+      currentImageBlobUrl = null;
+    }
     
     // Guardar los datos actuales
     currentNewsData = data;
@@ -413,16 +424,16 @@ document.addEventListener('DOMContentLoaded', async function() {
    */
   function getSelectedTitle() {
     if (selectedTitleIndex === -1 || !aiAnalysisData) {
-      return currentNewsData.title;
+      return currentNewsData?.title || 'Sin título';
     }
-    return aiAnalysisData.alternativeTitles[selectedTitleIndex];
+    return aiAnalysisData.alternativeTitles?.[selectedTitleIndex] || currentNewsData?.title || 'Sin título';
   }
 
   /**
    * Obtiene el resumen si está seleccionado
    */
   function getSelectedSummary() {
-    if (useSummaryCheckbox.checked && aiAnalysisData) {
+    if (useSummaryCheckbox?.checked && aiAnalysisData?.summary) {
       return aiAnalysisData.summary;
     }
     return null;
@@ -432,60 +443,48 @@ document.addEventListener('DOMContentLoaded', async function() {
    * Genera la news card con la imagen y el titular integrados
    */
   async function generateNewsCard() {
+    // Validaciones iniciales
     if (!currentNewsData || !currentNewsData.image) {
       console.error('❌ No hay datos suficientes para generar la news card');
+      alert('No hay imagen disponible para generar la news card.');
       return;
     }
     
     const titleToUse = getSelectedTitle();
     const summaryToUse = getSelectedSummary();
     
+    // Determinar posición automática si está en 'auto'
+    let position = dataPosition;
+    if (position === 'auto') {
+      position = summaryToUse ? 'right' : 'bottom';
+    }
+    
+    console.log('🎨 Generando news card...');
+    console.log('Título:', titleToUse);
+    console.log('Resumen:', !!summaryToUse);
+    console.log('Posición:', position);
+    
     try {
-      console.log('🎨 Generando news card...');
-      console.log('Título seleccionado:', titleToUse);
-      console.log('Incluir resumen:', !!summaryToUse);
-      
       // Cargar la imagen
-      let imgSrc = currentNewsData.image;
+      const img = await loadImageForCard();
       
-      try {
-        const response = await fetch(imgSrc);
-        const blob = await response.blob();
-        imgSrc = URL.createObjectURL(blob);
-      } catch (error) {
-        console.warn('⚠️ No se pudo cargar la imagen via fetch, intentando método directo:', error);
+      if (!img || img.width === 0 || img.height === 0) {
+        throw new Error('La imagen no se cargó correctamente');
       }
-      
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      
-      await new Promise((resolve, reject) => {
-        img.onload = resolve;
-        img.onerror = reject;
-        img.src = imgSrc;
-      });
       
       console.log('✅ Imagen cargada:', img.width, 'x', img.height);
       
+      // Obtener canvas y contexto
       const canvas = newsCardCanvas;
       const ctx = canvas.getContext('2d');
       
-      // Determinar el layout según si hay resumen
-      if (summaryToUse) {
-        // LAYOUT DE DOS COLUMNAS: Imagen a la izquierda, columna negra a la derecha
-        await generateTwoColumnLayout(canvas, ctx, img, titleToUse, summaryToUse);
-      } else {
-        // LAYOUT ORIGINAL: Imagen con texto superpuesto
-        canvas.width = img.width;
-        canvas.height = img.height;
-        await generateOverlayLayout(canvas, ctx, img, titleToUse, null);
-      }
+      // Generar layout según la posición
+      await renderCardLayout(canvas, ctx, img, titleToUse, summaryToUse, position);
       
       console.log('✅ News card generada exitosamente');
       
-      if (imgSrc.startsWith('blob:')) {
-        URL.revokeObjectURL(imgSrc);
-      }
+      // Actualizar UI
+      updatePositionButtons(position);
       
       // Mostrar la vista de la news card
       mainContainer.classList.add('hidden');
@@ -493,7 +492,78 @@ document.addEventListener('DOMContentLoaded', async function() {
       
     } catch (error) {
       console.error('❌ Error al generar la news card:', error);
-      alert('Error al generar la news card. Verifica que la imagen se pueda cargar correctamente.');
+      alert('Error al generar la news card: ' + error.message);
+    }
+  }
+
+  /**
+   * Carga la imagen para la news card
+   */
+  async function loadImageForCard() {
+    // Si ya tenemos un blob URL válido, reutilizarlo
+    if (currentImageBlobUrl) {
+      console.log('♻️ Reutilizando blob URL existente');
+      return await loadImage(currentImageBlobUrl);
+    }
+    
+    // Cargar imagen por primera vez
+    const imageUrl = currentNewsData.image;
+    console.log('📥 Cargando imagen:', imageUrl);
+    
+    // Intentar cargar via fetch para evitar CORS
+    try {
+      const response = await fetch(imageUrl);
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      
+      // Guardar para reutilizar
+      currentImageBlobUrl = blobUrl;
+      console.log('✅ Blob URL creado:', blobUrl);
+      
+      return await loadImage(blobUrl);
+    } catch (fetchError) {
+      console.warn('⚠️ Fetch falló, intentando carga directa:', fetchError.message);
+      
+      // Intentar carga directa como fallback
+      return await loadImage(imageUrl);
+    }
+  }
+
+  /**
+   * Carga una imagen desde una URL
+   */
+  function loadImage(url) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      
+      img.onload = () => resolve(img);
+      img.onerror = (error) => reject(new Error('No se pudo cargar la imagen'));
+      
+      img.src = url;
+      
+      // Timeout de 10 segundos
+      setTimeout(() => {
+        reject(new Error('Timeout al cargar la imagen'));
+      }, 10000);
+    });
+  }
+
+  /**
+   * Renderiza el layout de la card según la posición
+   */
+  async function renderCardLayout(canvas, ctx, img, title, summary, position) {
+    switch (position) {
+      case 'left':
+        await generateLeftColumnLayout(canvas, ctx, img, title, summary);
+        break;
+      case 'right':
+        await generateRightColumnLayout(canvas, ctx, img, title, summary);
+        break;
+      case 'bottom':
+      default:
+        await generateBottomLayout(canvas, ctx, img, title, summary);
+        break;
     }
   }
 
@@ -522,9 +592,9 @@ document.addEventListener('DOMContentLoaded', async function() {
   }
 
   /**
-   * Genera el layout con columna incrustada (imagen + columna negra transparente)
+   * Genera el layout con columna derecha incrustada (imagen + columna negra transparente a la derecha)
    */
-  async function generateTwoColumnLayout(canvas, ctx, img, title, summary) {
+  async function generateRightColumnLayout(canvas, ctx, img, title, summary) {
     // Normalizar dimensiones para tamaño óptimo
     const dimensions = normalizeImageDimensions(img);
     const imgWidth = dimensions.width;
@@ -561,7 +631,11 @@ document.addEventListener('DOMContentLoaded', async function() {
     const contentWidth = rightColumnWidth - (columnPadding * 2);
     
     // Tamaños de fuente proporcionales
-    const titleFontSize = Math.max(18, Math.min(32, Math.round(rightColumnWidth * 0.08)));
+    // Si NO hay resumen, usar fuente más grande (similar al layout base)
+    // Si SÍ hay resumen, usar fuente más pequeña para que quepa todo
+    const titleFontSize = summary 
+      ? Math.max(18, Math.min(32, Math.round(rightColumnWidth * 0.08)))
+      : Math.max(24, Math.min(48, Math.round(rightColumnWidth * 0.12)));
     const summaryFontSize = Math.max(12, Math.min(18, Math.round(rightColumnWidth * 0.05)));
     const titleLineHeight = titleFontSize * 1.25;
     const summaryLineHeight = summaryFontSize * 1.4;
@@ -578,48 +652,57 @@ document.addEventListener('DOMContentLoaded', async function() {
     ctx.fillStyle = '#FFFFFF';
     
     const titleLines = wrapText(ctx, title, contentWidth);
-    const maxTitleLines = 4;
-    const displayTitleLines = titleLines.slice(0, maxTitleLines);
+    //const maxTitleLines = 6; // Aumentado para mostrar título completo
+    //const displayTitleLines = titleLines.slice(0, maxTitleLines);
     
-    if (titleLines.length > maxTitleLines) {
-      const lastLine = displayTitleLines[maxTitleLines - 1];
-      displayTitleLines[maxTitleLines - 1] = lastLine.substring(0, lastLine.length - 3) + '...';
-    }
+    //if (titleLines.length > maxTitleLines) {
+    //  const lastLine = displayTitleLines[maxTitleLines - 1];
+    //  displayTitleLines[maxTitleLines - 1] = lastLine.substring(0, lastLine.length - 3) + '...';
+    //}
+
+    // USAR DIRECTAMENTE titleLines:
+    const displayTitleLines = titleLines;
     
     displayTitleLines.forEach((line) => {
       ctx.fillText(line, columnX + columnPadding, currentY);
       currentY += titleLineHeight;
     });
     
-    currentY += columnPadding * 0.8; // Espacio entre título y resumen
-    
-    // 2. RESUMEN (en medio)
-    ctx.font = `${summaryFontSize}px Georgia, 'Times New Roman', serif`;
-    ctx.fillStyle = '#CCCCCC';
-    
-    const summaryLines = wrapText(ctx, summary, contentWidth);
-    
-    // Calcular espacio disponible para el resumen
-    const qrSize = Math.min(100, Math.max(70, Math.round(rightColumnWidth * 0.30)));
-    const qrBottomMargin = columnPadding;
-    const spaceForQR = qrSize + qrBottomMargin + columnPadding;
-    const availableHeightForSummary = imgHeight - currentY - spaceForQR;
-    
-    const maxSummaryLines = Math.floor(availableHeightForSummary / summaryLineHeight);
-    const displaySummaryLines = summaryLines.slice(0, maxSummaryLines);
-    
-    if (summaryLines.length > maxSummaryLines) {
-      const lastLine = displaySummaryLines[maxSummaryLines - 1];
-      displaySummaryLines[maxSummaryLines - 1] = lastLine.substring(0, lastLine.length - 3) + '...';
+    // 2. RESUMEN (en medio) - solo si existe
+    if (summary) {
+      currentY += columnPadding * 0.8; // Espacio entre título y resumen
+      
+      ctx.font = `${summaryFontSize}px Georgia, 'Times New Roman', serif`;
+      ctx.fillStyle = '#CCCCCC';
+      
+      const summaryLines = wrapText(ctx, summary, contentWidth);
+      
+      // Calcular espacio disponible para el resumen
+      const qrSize = Math.min(85, Math.max(60, Math.round(rightColumnWidth * 0.25)));
+      const qrBottomMargin = columnPadding;
+      const spaceForQR = qrSize + qrBottomMargin + columnPadding;
+      const availableHeightForSummary = imgHeight - currentY - spaceForQR;
+      
+      const maxSummaryLines = Math.floor(availableHeightForSummary / summaryLineHeight);
+      const displaySummaryLines = summaryLines.slice(0, maxSummaryLines);
+      
+      if (summaryLines.length > maxSummaryLines && displaySummaryLines.length > 0) {
+        const lastLine = displaySummaryLines[maxSummaryLines - 1];
+        if (lastLine && lastLine.length > 3) {
+          displaySummaryLines[maxSummaryLines - 1] = lastLine.substring(0, lastLine.length - 3) + '...';
+        }
+      }
+      
+      displaySummaryLines.forEach((line) => {
+        ctx.fillText(line, columnX + columnPadding, currentY);
+        currentY += summaryLineHeight;
+      });
     }
-    
-    displaySummaryLines.forEach((line) => {
-      ctx.fillText(line, columnX + columnPadding, currentY);
-      currentY += summaryLineHeight;
-    });
     
     // 3. CÓDIGO QR (abajo)
     if (currentNewsData.url) {
+      const qrSize = Math.min(85, Math.max(60, Math.round(rightColumnWidth * 0.25)));
+      const qrBottomMargin = columnPadding;
       const qrX = columnX + Math.round((rightColumnWidth - qrSize) / 2); // Centrado
       const qrY = imgHeight - qrSize - qrBottomMargin;
       
@@ -657,9 +740,9 @@ document.addEventListener('DOMContentLoaded', async function() {
   }
 
   /**
-   * Genera el layout original (texto sobre la imagen)
+   * Genera el layout con datos en la base (texto sobre la imagen en la parte inferior)
    */
-  async function generateOverlayLayout(canvas, ctx, img, title, summary) {
+  async function generateBottomLayout(canvas, ctx, img, title, summary) {
     // Normalizar dimensiones para tamaño óptimo
     const dimensions = normalizeImageDimensions(img);
     const W = dimensions.width;
@@ -694,19 +777,41 @@ document.addEventListener('DOMContentLoaded', async function() {
     const fontSize = Math.min(65, Math.max(18, baseFontSize));
     const lineHeight = fontSize * 1.3;
     
+    // Tamaño de fuente para el resumen (más pequeño)
+    const summaryFontSize = Math.round(fontSize * 0.65);
+    const summaryLineHeight = summaryFontSize * 1.4;
+    
     // Calcular altura necesaria para el texto ANTES de dibujar
     ctx.font = `bold ${fontSize}px Georgia, 'Times New Roman', Times, serif`;
     const titleLines = wrapText(ctx, title, textMaxWidth);
     
     // Limitar a máximo 3 líneas para títulos
-    const maxLines = 3;
-    const finalTitleLines = titleLines.slice(0, maxLines);
-    if (titleLines.length > maxLines) {
-      finalTitleLines[maxLines - 1] = finalTitleLines[maxLines - 1].substring(0, finalTitleLines[maxLines - 1].length - 3) + '...';
+    //const maxTitleLines = 3;
+    //const finalTitleLines = titleLines.slice(0, maxTitleLines);
+    //if (titleLines.length > maxTitleLines) {
+    //  finalTitleLines[maxTitleLines - 1] = finalTitleLines[maxTitleLines - 1].substring(0, finalTitleLines[maxTitleLines - 1].length - 3) + '...';
+    //}
+    
+    // USAR DIRECTAMENTE titleLines:
+    const finalTitleLines = titleLines;
+
+    // Calcular líneas del resumen si existe
+    let finalSummaryLines = [];
+    if (summary) {
+      ctx.font = `${summaryFontSize}px Georgia, 'Times New Roman', Times, serif`;
+      const summaryLines = wrapText(ctx, summary, textMaxWidth);
+      const maxSummaryLines = 4;
+      finalSummaryLines = summaryLines.slice(0, maxSummaryLines);
+      if (summaryLines.length > maxSummaryLines) {
+        finalSummaryLines[maxSummaryLines - 1] = finalSummaryLines[maxSummaryLines - 1].substring(0, finalSummaryLines[maxSummaryLines - 1].length - 3) + '...';
+      }
     }
     
     // Calcular altura total del texto
     let totalTextHeight = finalTitleLines.length * lineHeight + (padding * 2);
+    if (summary) {
+      totalTextHeight += padding * 0.5 + finalSummaryLines.length * summaryLineHeight;
+    }
     
     // El degradado debe cubrir al menos el área del texto + margen
     const gradientHeight = Math.max(totalTextHeight, Math.round(H * 0.35));
@@ -738,6 +843,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     let currentY = textStartY;
     const strokeWidth = Math.max(3, Math.round(fontSize / 15));
     
+    ctx.font = `bold ${fontSize}px Georgia, 'Times New Roman', Times, serif`;
     finalTitleLines.forEach((line, index) => {
       // Contorno negro
       ctx.strokeStyle = 'rgba(0, 0, 0, 0.9)';
@@ -751,6 +857,28 @@ document.addEventListener('DOMContentLoaded', async function() {
       console.log(`  Línea ${index + 1}: "${line}" at Y=${currentY}`);
       currentY += lineHeight;
     });
+    
+    // Dibujar resumen si existe
+    if (summary && finalSummaryLines.length > 0) {
+      currentY += padding * 0.5; // Espacio entre título y resumen
+      
+      ctx.font = `${summaryFontSize}px Georgia, 'Times New Roman', Times, serif`;
+      const summaryStrokeWidth = Math.max(2, Math.round(summaryFontSize / 15));
+      
+      finalSummaryLines.forEach((line, index) => {
+        // Contorno negro
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.8)';
+        ctx.lineWidth = summaryStrokeWidth;
+        ctx.strokeText(line, padding, currentY);
+        
+        // Texto gris claro
+        ctx.fillStyle = '#CCCCCC';
+        ctx.fillText(line, padding, currentY);
+        
+        console.log(`  Resumen línea ${index + 1}: "${line}" at Y=${currentY}`);
+        currentY += summaryLineHeight;
+      });
+    }
     
     // Dibujar código QR
     if (currentNewsData.url) {
@@ -788,9 +916,162 @@ document.addEventListener('DOMContentLoaded', async function() {
   }
 
   /**
+   * Genera el layout con columna izquierda incrustada (imagen + columna negra transparente a la izquierda)
+   */
+  async function generateLeftColumnLayout(canvas, ctx, img, title, summary) {
+    // Normalizar dimensiones para tamaño óptimo
+    const dimensions = normalizeImageDimensions(img);
+    const imgWidth = dimensions.width;
+    const imgHeight = dimensions.height;
+    
+    // El canvas mantiene las dimensiones originales de la imagen
+    canvas.width = imgWidth;
+    canvas.height = imgHeight;
+    
+    console.log('📐 Layout con columna izquierda incrustada:', canvas.width, 'x', canvas.height);
+    
+    // La columna ocupará el 30% del ancho de la imagen en el lado izquierdo
+    const leftColumnWidth = Math.round(imgWidth * 0.30);
+    
+    console.log('  - Imagen completa:', imgWidth, 'x', imgHeight);
+    console.log('  - Columna incrustada:', leftColumnWidth, 'px desde X=0');
+    
+    // Dibujar la imagen completa
+    ctx.drawImage(img, 0, 0, imgWidth, imgHeight);
+    
+    // Dibujar columna con degradado horizontal (de opaco a transparente hacia la derecha)
+    const gradientEnd = leftColumnWidth + Math.round(leftColumnWidth * 0.15);
+    const gradient = ctx.createLinearGradient(0, 0, gradientEnd, 0);
+    gradient.addColorStop(0, 'rgba(0, 0, 0, 0.75)');
+    gradient.addColorStop(0.5, 'rgba(0, 0, 0, 0.6)');
+    gradient.addColorStop(0.8, 'rgba(0, 0, 0, 0.3)');
+    gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, gradientEnd, imgHeight);
+    
+    // ==== CONTENIDO DE LA COLUMNA IZQUIERDA ====
+    const columnPadding = Math.max(20, Math.round(leftColumnWidth * 0.06));
+    const contentWidth = leftColumnWidth - (columnPadding * 2);
+    
+    // Tamaños de fuente proporcionales
+    // Si NO hay resumen, usar fuente más grande (similar al layout base)
+    // Si SÍ hay resumen, usar fuente más pequeña para que quepa todo
+    const titleFontSize = summary 
+      ? Math.max(18, Math.min(32, Math.round(leftColumnWidth * 0.08)))
+      : Math.max(24, Math.min(48, Math.round(leftColumnWidth * 0.12)));
+    const summaryFontSize = Math.max(12, Math.min(18, Math.round(leftColumnWidth * 0.05)));
+    const titleLineHeight = titleFontSize * 1.25;
+    const summaryLineHeight = summaryFontSize * 1.4;
+    
+    console.log('📝 Tamaños de fuente:');
+    console.log('  - Título:', titleFontSize, 'px');
+    console.log('  - Resumen:', summaryFontSize, 'px');
+    
+    let currentY = columnPadding;
+    
+    // 1. TITULAR (arriba)
+    ctx.font = `bold ${titleFontSize}px Georgia, 'Times New Roman', serif`;
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = '#FFFFFF';
+    
+    const titleLines = wrapText(ctx, title, contentWidth);
+    //const maxTitleLines = 6; // Aumentado para mostrar título completo
+    //const displayTitleLines = titleLines.slice(0, maxTitleLines);
+    
+    //if (titleLines.length > maxTitleLines) {
+    //  const lastLine = displayTitleLines[maxTitleLines - 1];
+    //  displayTitleLines[maxTitleLines - 1] = lastLine.substring(0, lastLine.length - 3) + '...';
+    //}
+    
+    // USAR DIRECTAMENTE titleLines:
+    const displayTitleLines = titleLines;
+
+    displayTitleLines.forEach((line) => {
+      ctx.fillText(line, columnPadding, currentY);
+      currentY += titleLineHeight;
+    });
+    
+    // 2. RESUMEN (en medio, si existe)
+    if (summary) {
+      currentY += columnPadding * 0.8; // Espacio entre título y resumen
+      
+      ctx.font = `${summaryFontSize}px Georgia, 'Times New Roman', serif`;
+      ctx.fillStyle = '#CCCCCC';
+      
+      const summaryLines = wrapText(ctx, summary, contentWidth);
+      
+      // Calcular espacio disponible para el resumen
+      const qrSize = Math.min(100, Math.max(70, Math.round(leftColumnWidth * 0.30)));
+      const qrBottomMargin = columnPadding;
+      const spaceForQR = qrSize + qrBottomMargin + columnPadding;
+      const availableHeightForSummary = imgHeight - currentY - spaceForQR;
+      
+      const maxSummaryLines = Math.floor(availableHeightForSummary / summaryLineHeight);
+      const displaySummaryLines = summaryLines.slice(0, maxSummaryLines);
+      
+      if (summaryLines.length > maxSummaryLines && displaySummaryLines.length > 0) {
+        const lastLine = displaySummaryLines[maxSummaryLines - 1];
+        if (lastLine && lastLine.length > 3) {
+          displaySummaryLines[maxSummaryLines - 1] = lastLine.substring(0, lastLine.length - 3) + '...';
+        }
+      }
+      
+      displaySummaryLines.forEach((line) => {
+        ctx.fillText(line, columnPadding, currentY);
+        currentY += summaryLineHeight;
+      });
+    }
+    
+    // 3. CÓDIGO QR (abajo)
+    if (currentNewsData.url) {
+      const qrSize = Math.min(100, Math.max(70, Math.round(leftColumnWidth * 0.30)));
+      const qrBottomMargin = columnPadding;
+      const qrX = Math.round((leftColumnWidth - qrSize) / 2); // Centrado en la columna
+      const qrY = imgHeight - qrSize - qrBottomMargin;
+      
+      const qrImg = new Image();
+      qrImg.crossOrigin = 'anonymous';
+      
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${qrSize}x${qrSize}&data=${encodeURIComponent(currentNewsData.url)}&bgcolor=ffffff&color=000000&qzone=1&format=png`;
+      
+      await new Promise((resolve) => {
+        qrImg.onload = () => {
+          // Fondo blanco para el QR
+          const qrBgPadding = Math.round(qrSize * 0.08);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(
+            qrX - qrBgPadding,
+            qrY - qrBgPadding,
+            qrSize + (qrBgPadding * 2),
+            qrSize + (qrBgPadding * 2)
+          );
+          
+          // Dibujar QR
+          ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+          console.log('✅ QR dibujado en columna izquierda');
+          resolve();
+        };
+        
+        qrImg.onerror = () => {
+          console.warn('⚠️ Error al cargar QR');
+          resolve();
+        };
+        
+        qrImg.src = qrUrl;
+      });
+    }
+  }
+
+  /**
    * Divide texto en líneas que quepan en el ancho especificado
    */
   function wrapText(ctx, text, maxWidth) {
+    // Validar que text sea una string válida
+    if (!text || typeof text !== 'string') {
+      console.warn('⚠️ wrapText recibió texto inválido:', text);
+      return [''];
+    }
+    
     const words = text.split(' ');
     const lines = [];
     let currentLine = '';
@@ -842,6 +1123,12 @@ document.addEventListener('DOMContentLoaded', async function() {
    * Vuelve a la vista de noticias
    */
   function backToNews() {
+    // Limpiar el blob URL almacenado
+    if (currentImageBlobUrl) {
+      URL.revokeObjectURL(currentImageBlobUrl);
+      currentImageBlobUrl = null;
+    }
+    
     newsCardView.classList.add('hidden');
     mainContainer.classList.remove('hidden');
   }
@@ -930,6 +1217,77 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
   }
 
+  /**
+   * Actualiza la selección visual de los botones de posicionamiento
+   */
+  function updatePositionButtons(position) {
+    // Verificar que los botones existan
+    if (!positionLeftBtn || !positionBottomBtn || !positionRightBtn) {
+      console.warn('⚠️ Botones de posicionamiento no encontrados');
+      return;
+    }
+    
+    // Verificar que position sea válido
+    if (!position) {
+      console.warn('⚠️ Posición no válida:', position);
+      return;
+    }
+    
+    // Remover clase active de todos
+    positionLeftBtn.classList.remove('active');
+    positionBottomBtn.classList.remove('active');
+    positionRightBtn.classList.remove('active');
+    
+    // Agregar clase active al seleccionado
+    switch (position) {
+      case 'left':
+        positionLeftBtn.classList.add('active');
+        break;
+      case 'bottom':
+        positionBottomBtn.classList.add('active');
+        break;
+      case 'right':
+        positionRightBtn.classList.add('active');
+        break;
+    }
+  }
+
+  /**
+   * Cambia la posición de los datos y regenera la card
+   */
+  async function changeDataPosition(newPosition) {
+    dataPosition = newPosition;
+    
+    // Guardar preferencia
+    try {
+      await chrome.storage.local.set({ dataPosition: newPosition });
+      console.log('💾 Posición guardada:', newPosition);
+    } catch (error) {
+      console.warn('⚠️ Error al guardar posición:', error);
+    }
+    
+    // Regenerar la card
+    await generateNewsCard();
+  }
+
+  /**
+   * Carga la posición preferida del usuario
+   */
+  async function loadDataPosition() {
+    try {
+      const result = await chrome.storage.local.get('dataPosition');
+      if (result.dataPosition) {
+        dataPosition = result.dataPosition;
+        console.log('📥 Posición cargada:', dataPosition);
+      }
+    } catch (error) {
+      console.warn('⚠️ Error al cargar posición:', error);
+    }
+  }
+
+  // Cargar posición preferida al inicio
+  await loadDataPosition();
+
   // Event listeners
   refreshButton.addEventListener('click', extractNews);
   generateCardButton.addEventListener('click', generateNewsCard);
@@ -941,6 +1299,11 @@ document.addEventListener('DOMContentLoaded', async function() {
   saveApiKeyBtn.addEventListener('click', saveApiKey);
   clearApiKeyBtn.addEventListener('click', clearApiKey);
   toggleApiKeyVisibility.addEventListener('click', toggleApiKeyVisibilityFunc);
+  
+  // Event listeners para botones de posicionamiento
+  positionLeftBtn.addEventListener('click', () => changeDataPosition('left'));
+  positionBottomBtn.addEventListener('click', () => changeDataPosition('bottom'));
+  positionRightBtn.addEventListener('click', () => changeDataPosition('right'));
 
   // Extraer información al abrir el popup
   extractNews();

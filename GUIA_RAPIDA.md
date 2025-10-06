@@ -59,29 +59,67 @@ Cuando haces clic en el icono, verás:
 Una imagen compuesta que combina la imagen de la noticia con el titular superpuesto y un código QR para acceder a la fuente, listo para compartir en redes sociales.
 
 **Características:**
-- ✨ Titular integrado en la parte inferior de la imagen
-- 🌓 Fondo degradado oscuro sutil para mejorar legibilidad
+- 📍 **Posicionamiento flexible de datos** (columna izquierda, base o columna derecha)
+- ✨ Titular integrado con tipografía profesional
+- 🌓 Columnas semi-transparentes o degradado oscuro según posición
 - 🖋️ Contorno oscuro en las letras para mayor contraste
-- 🔲 Código QR con la URL de la noticia (esquina inferior derecha)
+- 🔲 Código QR con la URL de la noticia
 - 📝 Tipografía profesional estilo periodístico (Georgia)
 - 📥 Descarga directa en formato PNG
 - 📱 Listo para compartir en cualquier red social
+- 💾 Guarda tu preferencia de posición
+
+**Opciones de Posicionamiento:**
+
+1. **📍 Columna Izquierda**
+   - Columna negra semi-transparente en el lado izquierdo (30% del ancho)
+   - Ideal para imágenes con contenido importante a la derecha
+   - Titular, resumen (opcional) y QR en la columna
+
+2. **📍 Base de la Imagen** (por defecto sin resumen)
+   - Degradado oscuro en la parte inferior
+   - Titular superpuesto sobre la imagen
+   - QR en esquina inferior derecha
+   - Ideal para imágenes con horizonte o espacio inferior
+
+3. **📍 Columna Derecha** (por defecto con resumen)
+   - Columna negra semi-transparente en el lado derecho (30% del ancho)
+   - Ideal para imágenes con contenido importante a la izquierda
+   - Titular, resumen (opcional) y QR en la columna
 
 **Cómo Generar una News Card:**
 1. Haz clic en el icono de la extensión en una noticia
 2. Espera a que se extraiga el título y la imagen
-3. Haz clic en el botón **"🎨 Generar News Card"**
-4. Verás la vista previa de la news card generada
-5. Haz clic en **"💾 Descargar"** para guardar la imagen
-6. Usa **"← Volver"** para regresar a la vista de extracción
+3. (Opcional) Haz clic en **"🤖 Analizar con IA"** para generar resumen y títulos alternativos
+4. (Opcional) Selecciona "Incluir resumen" y/o elige un título alternativo
+5. Haz clic en el botón **"🎨 Generar News Card"**
+6. Verás la vista previa de la news card generada
+7. **Elige la posición que prefieras:**
+   - Haz clic en el botón de **Columna Izquierda** (📍)
+   - Haz clic en el botón de **Base** (📍)
+   - Haz clic en el botón de **Columna Derecha** (📍)
+   - La card se regenerará automáticamente
+8. Haz clic en **"💾 Descargar"** para guardar la imagen
+9. Usa **"← Volver"** para regresar a la vista de extracción
+
+**Posicionamiento Inteligente:**
+- Sin resumen: por defecto usa **base de la imagen**
+- Con resumen: por defecto usa **columna derecha**
+- Tu última selección se guarda automáticamente
 
 **Ejemplo de Uso:**
 ```
 [Vista de Extracción] 
     ↓
+[Click en "Analizar con IA"] (opcional)
+    ↓
+[Seleccionar resumen y/o título]
+    ↓
 [Click en "Generar News Card"]
     ↓
-[Vista Previa de la News Card]
+[Vista Previa con opciones de posición]
+    ↓
+[Elegir posición: izquierda/base/derecha]
     ↓
 [Descargar] → news-card-titulo-de-la-noticia.png
 ```

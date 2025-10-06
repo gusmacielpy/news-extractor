@@ -5,6 +5,49 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.2.0] - 2025-10-04
+
+### ✨ Añadido
+- **Opciones de Posicionamiento de Datos**: Nueva funcionalidad para elegir dónde colocar el titular, resumen y código QR
+  - Tres opciones de posicionamiento con iconos visuales:
+    - 📍 **Columna Izquierda**: Columna semi-transparente incrustada en el lado izquierdo
+    - 📍 **Base de la Imagen**: Texto superpuesto en la parte inferior (layout clásico)
+    - 📍 **Columna Derecha**: Columna semi-transparente incrustada en el lado derecho
+  - Controles visuales debajo de la news card generada
+  - Botones con iconos SVG que ilustran cada posición
+  - Regeneración automática al cambiar de posición
+  - **Posicionamiento inteligente por defecto**:
+    - Base de la imagen cuando NO hay resumen seleccionado
+    - Columna derecha cuando SÍ hay resumen seleccionado
+  - Almacenamiento de preferencias del usuario en chrome.storage
+  - Indicador visual de posición activa (botón destacado con gradiente)
+
+### 🔧 Cambiado
+- Refactorización de funciones de generación de layout:
+  - `generateTwoColumnLayout` renombrada a `generateRightColumnLayout`
+  - `generateOverlayLayout` renombrada a `generateBottomLayout`
+  - Nueva función `generateLeftColumnLayout` para columna izquierda
+- `generateNewsCard()` ahora determina la posición automáticamente o usa la seleccionada por el usuario
+- Layout "bottom" ahora soporta resumen opcional con texto más pequeño y gris claro
+- Variable global `dataPosition` para gestionar la posición seleccionada ('auto', 'left', 'bottom', 'right')
+
+### 🎨 Diseño
+- Nueva sección `.positioning-options` con fondo gris claro
+- Botones de posicionamiento con hover effects y animaciones
+- Iconos SVG personalizados para cada opción de posición
+- Estado activo con gradiente distintivo
+- Transiciones suaves al cambiar de posición
+- Layout optimizado entre canvas y botones de acción
+
+### 📚 Documentación
+- Actualizado README.md con información sobre opciones de posicionamiento
+- Actualizado CHANGELOG.md con detalles de la nueva funcionalidad
+- Documentación de defaults automáticos según estado del resumen
+
+### 🐛 Corregido
+- Layout "bottom" ahora maneja correctamente el resumen cuando está presente
+- Cálculo mejorado de altura de texto para acomodar tanto título como resumen
+
 ## [1.1.0] - 2025-10-02
 
 ### ✨ Añadido
@@ -109,32 +152,26 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Próximas Versiones]
 
-### 🚀 Planeado para v1.2.0
+### 🚀 Planeado para v2.2.0
 - [ ] Personalización del estilo de las News Cards (fuentes, colores)
 - [ ] Agregar logo o marca de agua a las News Cards
+- [ ] Vista previa en tiempo real al cambiar opciones
+- [ ] Modo oscuro
+
+### 🎯 Planeado para v2.3.0
 - [ ] Exportar información a JSON
 - [ ] Exportar información a CSV
 - [ ] Copiar al portapapeles
 - [ ] Historial de noticias extraídas
-- [ ] Modo oscuro
 
-### 🎯 Planeado para v1.2.0
-- [ ] Personalización del estilo de las News Cards (fuentes, colores)
-- [ ] Agregar logo o marca de agua a las News Cards
-- [ ] Exportar información a JSON
-- [ ] Exportar información a CSV
-- [ ] Copiar al portapapeles
-- [ ] Historial de noticias extraídas
-- [ ] Modo oscuro
-
-### 🌟 Planeado para v1.3.0
+### 🌟 Planeado para v2.4.0
 - [ ] Extracción de autor
 - [ ] Extracción de fecha de publicación
 - [ ] Extracción de tiempo de lectura
 - [ ] Extracción de categoría/tags
 - [ ] Contador de palabras
 
-### 🌐 Planeado para v2.0.0
+### 🌐 Planeado para v3.0.0
 - [ ] Integración con Pocket
 - [ ] Integración con Instapaper
 - [ ] Compartir en redes sociales
@@ -153,4 +190,7 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 - `🐛 Corregido` para corrección de errores
 - `🔒 Seguridad` para vulnerabilidades
 
+[2.1.0]: https://github.com/usuario/news-extractor/releases/tag/v2.1.0
+[1.2.0]: https://github.com/usuario/news-extractor/releases/tag/v1.2.0
+[1.1.0]: https://github.com/usuario/news-extractor/releases/tag/v1.1.0
 [1.0.0]: https://github.com/usuario/news-extractor/releases/tag/v1.0.0
