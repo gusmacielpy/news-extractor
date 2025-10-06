@@ -21,7 +21,7 @@ out/
 *.tmp
 *.temp
 *.bak
-
+*.txt
 # Python virtual environments
 venv/
 .env/
